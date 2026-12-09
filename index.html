@@ -181,6 +181,30 @@
 
       <!-- RIGHT MAIN WORKSPACE -->
       <div class="lg:col-span-9 space-y-5 min-w-0 w-full">
+        <!-- WhatsApp Code Verification Gate (Anti-Fake Number) -->
+        <div id="verify-whatsapp-card" class="hidden bg-amber-50 border-2 border-amber-300 rounded-2xl p-6 sm:p-8 text-center space-y-4">
+          <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center mx-auto text-2xl">🔐</div>
+          <div class="space-y-1">
+            <h3 class="text-lg font-extrabold text-[#064E3B]">Verify Your WhatsApp Number</h3>
+            <p class="text-xs sm:text-sm text-slate-600 max-w-lg mx-auto font-bn">
+              ফেক অ্যাকাউন্ট আটকাতে আপনার রেজিস্টার্ড WhatsApp নম্বরে (<strong id="verify-phone-label" class="text-[#064E3B]"></strong>) একটি <strong>৬-সংখ্যার ভেরিফিকেশন কোড</strong> পাঠানো হবে। নিচের বাটনে ক্লিক করে কোডটি নিন এবং এখানে বসিয়ে ট্রায়াল আনলক করুন।
+            </p>
+          </div>
+          <div class="flex flex-col items-center gap-3 max-w-sm mx-auto">
+            <a id="btn-request-wa-code" href="#" target="_blank" rel="noopener noreferrer"
+              class="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-green-600 hover:bg-green-700 text-white text-xs font-bold shadow-md transition">
+              💬 Request 6-Digit Code on WhatsApp (8158874131)
+            </a>
+            <form id="verify-code-form" class="w-full flex gap-2">
+              <input id="verify-code-input" type="text" maxlength="6" required placeholder="Enter 6-digit code" class="flex-1 px-3.5 py-2.5 rounded-xl border border-amber-300 bg-white text-center font-mono text-sm font-bold tracking-widest outline-none focus:border-[#059669]" />
+              <button type="submit" id="btn-verify-submit" class="px-5 py-2.5 rounded-xl bg-[#064E3B] hover:bg-emerald-900 text-white text-xs font-bold transition shadow-sm">
+                Verify
+              </button>
+            </form>
+            <p id="verify-code-err" class="hidden text-xs text-red-600 font-semibold"></p>
+          </div>
+        </div>
+
         <!-- Blocked / Expired Notice -->
         <div id="access-blocked-card" class="hidden bg-red-50 border-2 border-red-200 rounded-2xl p-8 text-center space-y-3">
           <div class="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto">
@@ -328,6 +352,28 @@
     let unsubAppsCol = null;
     let unsubBroadcasts = null;
     let activePopupBroadcastId = null;
+    let requireWhatsappVerification = true;
+
+    function getDeviceFingerprint() {
+      const KEY = "sws_device_fp_v1";
+      try {
+        const existing = localStorage.getItem(KEY);
+        if (existing) return existing;
+      } catch (e) {}
+      const raw = [navigator.userAgent, screen.width, screen.height, screen.colorDepth, Intl.DateTimeFormat().resolvedOptions().timeZone || ""].join("|");
+      let hash = 0;
+      for (let i = 0; i < raw.length; i++) { hash = ((hash << 5) - hash) + raw.charCodeAt(i); hash |= 0; }
+      const fp = "DEV-" + Math.abs(hash).toString(36).toUpperCase() + "-" + Math.random().toString(36).slice(2, 6).toUpperCase();
+      try { localStorage.setItem(KEY, fp); } catch (e) {}
+      return fp;
+    }
+
+    function isLikelyFakePhone(phone) {
+      if (!/^[6-9]\d{9}$/.test(phone)) return true;
+      if (/^(\d)\1{9}$/.test(phone)) return true;
+      const blocked = ["1234567890", "9876543210", "0123456789", "9999999999", "8888888888", "7777777777", "6666666666"];
+      return blocked.includes(phone);
+    }
 
     function showToast(msg) {
       const el = document.getElementById("toast-box");
@@ -374,6 +420,7 @@
       db.collection("portal_offers").doc("active_deal").onSnapshot((doc) => {
         if (!doc.exists) return;
         const d = doc.data();
+        requireWhatsappVerification = d.requireWhatsappVerification !== false;
         document.getElementById("live-promo-banner").classList.toggle("hidden", d.enabled === false);
         if (d.badge) document.getElementById("promo-badge").textContent = d.badge;
         if (d.title) document.getElementById("promo-title").textContent = d.title;
@@ -729,22 +776,43 @@
       const pw = document.getElementById("signup-password").value;
 
       if (!name) { err.textContent = "Please enter your full name."; err.classList.remove("hidden"); return; }
-      if (phone.length !== 10) { err.textContent = "Please enter a valid 10-digit WhatsApp number."; err.classList.remove("hidden"); return; }
+      if (phone.length !== 10 || isLikelyFakePhone(phone)) {
+        err.textContent = "Please enter a valid, active 10-digit Indian WhatsApp number.";
+        err.classList.remove("hidden");
+        return;
+      }
 
       btn.disabled = true;
       btn.textContent = "Creating Account...";
       try {
+        const deviceId = getDeviceFingerprint();
+        try {
+          if (localStorage.getItem("sws_trial_claimed_" + deviceId)) {
+            throw new Error("A free trial account was already created on this device. Please Sign In with your existing number or contact WhatsApp: 8158874131.");
+          }
+        } catch (le) { if (le.message && le.message.includes("already created")) throw le; }
+
+        const devSnap = await db.collection("portal_users").where("deviceId", "==", deviceId).limit(1).get();
+        if (!devSnap.empty) {
+          throw new Error("This device already has a registered account. Please Sign In with your existing number or contact WhatsApp: 8158874131.");
+        }
+
         const userRef = db.collection("portal_users").doc(phone);
         const existing = await userRef.get();
         if (existing.exists) throw new Error("This WhatsApp number is already registered. Please switch to Sign In / Log In.");
         const pwHash = await hashPassword(pw);
         const newSess = "SESS-" + Date.now() + "-" + Math.floor(Math.random() * 9999);
         const expiresMs = Date.now() + DEFAULT_TRIAL_DAYS * 24 * 60 * 60 * 1000;
+        const verCode = String(Math.floor(100000 + Math.random() * 900000));
+        const needsVer = Boolean(requireWhatsappVerification);
 
         await userRef.set({
           uid: phone,
           name,
           phone,
+          deviceId,
+          isVerified: !needsVer,
+          verificationCode: verCode,
           passwordHash: pwHash,
           passwordChangeCount: 0,
           passwordChangeHistory: [],
@@ -761,7 +829,8 @@
           favoriteApps: [],
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
-        showToast("Account created! Your 7-day free trial is active.");
+        try { localStorage.setItem("sws_trial_claimed_" + deviceId, phone); } catch (e) {}
+        showToast(needsVer ? "Account created! Please verify your WhatsApp number." : "Account created! Your 7-day free trial is active.");
         enterPortalSession(phone, newSess);
       } catch (error) {
         err.textContent = error.message || "Could not create account.";
@@ -825,10 +894,41 @@
       }
     });
 
+    document.getElementById("verify-code-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUserProfile) return;
+      const inp = document.getElementById("verify-code-input").value.trim();
+      const errEl = document.getElementById("verify-code-err");
+      errEl.classList.add("hidden");
+      if (!inp || inp !== String(currentUserProfile.verificationCode || "")) {
+        errEl.textContent = "✗ Invalid verification code. Please check the code sent to your WhatsApp.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      const btn = document.getElementById("btn-verify-submit");
+      btn.disabled = true;
+      btn.textContent = "Verifying...";
+      try {
+        await db.collection("portal_users").doc(currentUserProfile.phone).update({
+          isVerified: true,
+          expiresAtMs: Date.now() + DEFAULT_TRIAL_DAYS * 24 * 60 * 60 * 1000
+        });
+        document.getElementById("verify-code-form").reset();
+        showToast("WhatsApp verified! Your 7-day free trial has started.");
+      } catch (err) {
+        errEl.textContent = err.message || "Verification failed.";
+        errEl.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Verify";
+      }
+    });
+
     document.getElementById("btn-logout").addEventListener("click", logoutPortal);
 
     function isUserAllowed(data) {
       if (!data) return false;
+      if (data.isVerified === false) return false;
       if (data.status !== "active") return false;
       if (data.expiresAtMs && Date.now() > data.expiresAtMs) return false;
       return true;
@@ -866,7 +966,15 @@
         document.getElementById("blocked-title").textContent = "Your Trial Period Has Expired";
       }
 
-      document.getElementById("access-blocked-card").classList.toggle("hidden", allowed);
+      const needsVerification = data.isVerified === false;
+      const verCard = document.getElementById("verify-whatsapp-card");
+      verCard.classList.toggle("hidden", !needsVerification);
+      if (needsVerification) {
+        document.getElementById("verify-phone-label").textContent = "+91 " + data.phone;
+        const reqMsg = encodeURIComponent(`Hi Sovan Web Studio, please send my 6-digit WhatsApp verification code.\n\nName: ${data.name || ""}\nRegistered WhatsApp: ${data.phone}`);
+        document.getElementById("btn-request-wa-code").href = `https://wa.me/918158874131?text=${reqMsg}`;
+      }
+      document.getElementById("access-blocked-card").classList.toggle("hidden", allowed || needsVerification);
       if (activePortalTab !== "password" && activePortalTab !== "messages") {
         document.getElementById("portal-apps-section").classList.toggle("hidden", !allowed);
       }
