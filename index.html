@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="en" class="overflow-x-hidden">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sovan Web Studio | SaaS Trial &amp; Member Portal</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', 'Hind Siliguri', sans-serif; background: radial-gradient(circle at top left, #ECFDF5 0%, #F8FAFC 50%, #F1F5F9 100%); }
+    .font-bn { font-family: 'Hind Siliguri', 'Inter', sans-serif; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-800 antialiased overflow-x-hidden">
+
+  <!-- TOP NAVBAR -->
+  <header class="bg-[#064E3B] text-white sticky top-0 z-40 border-b-2 border-[#C5A059] shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <img src="data:image/jpeg;base64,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" alt="Sovan Web Studio Logo" class="w-10 h-10 rounded-xl bg-white object-contain p-0.5 border-2 border-[#C5A059] shrink-0" />
+        <div class="min-w-0">
+          <p class="text-sm font-extrabold tracking-wide uppercase truncate">Sovan <span class="text-[#FDE047]">Web Studio</span></p>
+          <p class="text-[10px] text-emerald-200 truncate">Browser-Based Smart Web Apps • Zero Download</p>
+        </div>
+      </div>
+
+      <div id="nav-user-controls" class="hidden flex items-center gap-2 sm:gap-3 shrink-0">
+        <span id="nav-trial-badge" class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-white/10 border border-[#C5A059]/60 text-[#FDE047]">Active</span>
+        <span id="nav-user-email" class="hidden md:inline text-xs text-emerald-100 font-medium"></span>
+        <button id="btn-logout" type="button" class="px-3 py-1.5 rounded-lg bg-red-600/90 hover:bg-red-700 text-white text-xs font-bold transition">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- LIVE PROMOTIONAL OFFER BANNER (Controlled from Admin Panel) -->
+  <div id="live-promo-banner" class="bg-gradient-to-r from-[#064E3B] via-[#065F46] to-[#0F172A] text-white border-b border-[#C5A059]/60">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-col sm:flex-row items-center justify-between gap-2.5 text-center sm:text-left">
+      <div class="space-y-0.5">
+        <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+          <span id="promo-badge" class="px-2.5 py-0.5 rounded-full bg-[#C5A059] text-[#064E3B] text-[10px] font-extrabold uppercase tracking-wider">🔥 BEST DEAL</span>
+          <span id="promo-title" class="text-xs sm:text-sm font-extrabold text-[#FDE047]">Want Your Own Branded Web App or SaaS Product?</span>
+        </div>
+        <p id="promo-desc" class="text-[11px] sm:text-xs text-emerald-100 font-bn">
+          আপনার নিজের নামে ও ব্র্যান্ডে এই ধরনের ওয়েব অ্যাপ বা SaaS প্রোডাক্ট খুব কম খরচে তৈরি করে নিন আমাদের টিমের মাধ্যমে!
+        </p>
+      </div>
+      <a id="promo-wa-btn" href="https://wa.me/918158874131?text=Hi%20Sovan%20Web%20Studio,%20I%20want%20to%20build%20my%20own%20branded%20Web%20App%20/%20SaaS%20product." target="_blank" rel="noopener noreferrer"
+        class="shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#FDE047] hover:bg-yellow-300 text-[#064E3B] text-xs font-extrabold transition shadow-md">
+        <span id="promo-cta-text">Build My App on WhatsApp →</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- AUTH VIEW (SIGN UP & LOGIN) -->
+  <main id="auth-view" class="flex-1 flex items-center justify-center p-4 py-8">
+    <div class="bg-white rounded-3xl shadow-xl border border-emerald-100 max-w-md w-full p-6 sm:p-8 space-y-5">
+      <div class="text-center space-y-1.5">
+        <img src="data:image/jpeg;base64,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" alt="Sovan Web Studio Logo" class="w-16 h-16 mx-auto rounded-2xl object-contain bg-white p-1 border border-emerald-100 shadow-sm mb-2" />
+        <span class="inline-block px-3 py-1 rounded-full bg-emerald-50 text-[#059669] text-[11px] font-bold uppercase tracking-wider border border-emerald-200">Free Trial Access</span>
+        <h1 class="text-2xl font-extrabold text-[#064E3B]">Sovan Web Studio</h1>
+        <p class="text-xs text-slate-500 font-bn">অ্যাকাউন্ট তৈরি করে লগইন করুন এবং ট্রায়াল সময়ের মধ্যে সব প্রিমিয়াম ওয়েব অ্যাপ সরাসরি ব্রাউজারে ব্যবহার করুন।</p>
+      </div>
+
+      <!-- Bilingual Step-by-Step Instruction Box -->
+      <div class="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-3.5 text-left space-y-2">
+        <p class="text-[11px] font-extrabold text-[#064E3B] uppercase tracking-wide flex items-center gap-1.5">
+          <span>📌</span> How to Start / কীভাবে শুরু করবেন
+        </p>
+        <div class="text-[11px] text-slate-700 font-bn space-y-1 leading-relaxed">
+          <p><strong>১) নতুন ইউজার (Create Account):</strong> প্রথমে <strong>Create Account</strong> ট্যাবে গিয়ে আপনার নাম, <strong>WhatsApp নম্বর</strong> ও পাসওয়ার্ড দিয়ে অ্যাকাউন্ট তৈরি করুন (অটোমেটিক ৭ দিনের ফ্রি ট্রায়াল চালু হবে)।</p>
+          <p><strong>২) লগইন (Sign In / Log In):</strong> অ্যাকাউন্ট তৈরি হয়ে গেলে <strong>Sign In / Log In</strong> ট্যাবে সেই <strong>WhatsApp নম্বর</strong> ও পাসওয়ার্ড দিয়ে লগইন করে সব ওয়েব অ্যাপ ব্যবহার করুন।</p>
+        </div>
+        <div class="text-[10px] text-slate-500 border-t border-emerald-200/70 pt-1.5 leading-snug">
+          <strong>English:</strong> New users click <strong>Create Account</strong> first to activate your free trial, then use <strong>Sign In / Log In</strong> anytime with your WhatsApp number &amp; password to launch apps.
+        </div>
+      </div>
+
+      <!-- Auth Tabs -->
+      <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl">
+        <button type="button" id="auth-tab-login" class="py-2 rounded-lg text-xs font-bold bg-[#065F46] text-white transition">Sign In / Log In</button>
+        <button type="button" id="auth-tab-signup" class="py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">Create Account</button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <form id="login-form" autocomplete="off" class="space-y-3.5">
+        <div>
+          <label for="login-phone" class="block text-xs font-semibold text-slate-700 mb-1">WhatsApp Number</label>
+          <div class="flex">
+            <span class="inline-flex items-center px-3 rounded-l-xl border border-r-0 border-slate-200 bg-slate-50 text-slate-600 text-xs font-bold">+91</span>
+            <input id="login-phone" type="tel" maxlength="10" autocomplete="off" required placeholder="10-digit WhatsApp number" class="w-full px-3.5 py-2.5 rounded-r-xl border border-slate-200 text-sm outline-none focus:border-[#059669]" />
+          </div>
+        </div>
+        <div>
+          <label for="login-password" class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+          <div class="relative">
+            <input id="login-password" type="password" autocomplete="new-password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 pr-12 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#059669]" />
+            <button type="button" data-pw-target="login-password" class="btn-toggle-pw absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 hover:text-[#059669]">Show</button>
+          </div>
+        </div>
+        <button id="btn-login-submit" type="submit" class="w-full py-3 rounded-xl bg-[#059669] hover:bg-[#047857] text-white font-bold text-sm shadow-md transition">Sign In / Log In &amp; Open Apps</button>
+        <div class="text-center">
+          <button type="button" id="btn-forgot-pw" class="text-xs font-semibold text-[#059669] hover:underline">Forgot Password? Get Help on WhatsApp</button>
+        </div>
+      </form>
+
+      <!-- SIGNUP FORM -->
+      <form id="signup-form" autocomplete="off" class="hidden space-y-3.5">
+        <div>
+          <label for="signup-name" class="block text-xs font-semibold text-slate-700 mb-1">Full Name</label>
+          <input id="signup-name" type="text" autocomplete="off" required placeholder="Your full name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#059669]" />
+        </div>
+        <div>
+          <label for="signup-phone" class="block text-xs font-semibold text-slate-700 mb-1">WhatsApp Number</label>
+          <input id="signup-phone" type="tel" maxlength="10" autocomplete="off" required placeholder="10-digit WhatsApp number" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#059669]" />
+        </div>
+        <div>
+          <label for="signup-password" class="block text-xs font-semibold text-slate-700 mb-1">Create Password (min 6 chars)</label>
+          <div class="relative">
+            <input id="signup-password" type="password" minlength="6" autocomplete="new-password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 pr-12 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#059669]" />
+            <button type="button" data-pw-target="signup-password" class="btn-toggle-pw absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 hover:text-[#059669]">Show</button>
+          </div>
+        </div>
+        <button id="btn-signup-submit" type="submit" class="w-full py-3 rounded-xl bg-[#065F46] hover:bg-[#064E3B] text-white font-bold text-sm shadow-md transition">Create Free Trial Account</button>
+      </form>
+
+      <p id="auth-error" class="hidden text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl p-2.5 text-center font-semibold"></p>
+    </div>
+  </main>
+
+  <!-- SAAS MEMBER PORTAL VIEW WITH LEFT SIDEBAR -->
+  <section id="portal-view" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- LEFT SAAS SIDEBAR -->
+      <aside class="lg:col-span-3 bg-white rounded-2xl border border-emerald-100 shadow-sm p-4 space-y-5 lg:sticky lg:top-20">
+        <!-- Profile & Live Reverse Countdown -->
+        <div class="bg-gradient-to-br from-[#064E3B] to-[#065F46] text-white rounded-xl p-4 space-y-2.5">
+          <div>
+            <p class="text-[10px] uppercase tracking-wider text-emerald-200 font-bold">Member Account</p>
+            <h2 id="user-display-name" class="text-base font-extrabold truncate">Member</h2>
+            <p class="text-[11px] text-emerald-100 mt-0.5">Active Usage: <strong id="user-usage-text">0m 0s</strong></p>
+          </div>
+          <div class="bg-black/25 rounded-lg p-2.5 border border-white/10">
+            <p class="text-[9px] uppercase tracking-widest text-[#FDE047] font-bold">Time Remaining</p>
+            <p id="user-countdown-text" class="font-mono text-sm font-extrabold text-white mt-0.5">--d --h --m --s</p>
+            <p class="text-[10px] text-emerald-200 mt-0.5">Ends: <span id="user-expiry-text">-</span></p>
+          </div>
+        </div>
+
+        <!-- Sidebar Navigation -->
+        <nav class="space-y-1.5">
+          <button type="button" id="side-nav-all" class="side-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold bg-[#065F46] text-white transition">
+            <span>📱 All Web Apps</span>
+            <span id="side-cnt-all" class="px-2 py-0.5 rounded-full text-[10px] bg-white/20">0</span>
+          </button>
+          <button type="button" id="side-nav-fav" class="side-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-emerald-50 transition">
+            <span>⭐ Most Used / Favourites</span>
+            <span id="side-cnt-fav" class="px-2 py-0.5 rounded-full text-[10px] bg-emerald-100 text-[#065F46]">0</span>
+          </button>
+          <button type="button" id="side-nav-messages" class="side-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-emerald-50 transition">
+            <span>🔔 Messages &amp; Updates</span>
+            <span id="side-cnt-msg" class="px-2 py-0.5 rounded-full text-[10px] bg-amber-100 text-amber-800">0</span>
+          </button>
+          <button type="button" id="side-nav-password" class="side-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-emerald-50 transition">
+            <span>🔑 Change Password</span>
+          </button>
+        </nav>
+
+        <!-- Upgrade / Buy CTA -->
+        <div class="border-t border-emerald-100 pt-3 space-y-2">
+          <span class="block text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg text-center border border-emerald-200">
+            Single-Device Protected
+          </span>
+          <a href="https://wa.me/918158874131?text=Hi%20Sovan%20Web%20Studio,%20I%20want%20to%20buy%20full%20access%20for%20the%20Web%20Apps." target="_blank" rel="noopener noreferrer"
+            class="block w-full text-center px-3 py-2.5 rounded-xl bg-[#C5A059] hover:bg-[#B38E46] text-[#064E3B] text-xs font-extrabold transition shadow-sm">
+            Upgrade / Buy Full Access
+          </a>
+        </div>
+      </aside>
+
+      <!-- RIGHT MAIN WORKSPACE -->
+      <div class="lg:col-span-9 space-y-5 min-w-0 w-full">
+        <!-- Blocked / Expired Notice -->
+        <div id="access-blocked-card" class="hidden bg-red-50 border-2 border-red-200 rounded-2xl p-8 text-center space-y-3">
+          <div class="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto">
+            <i data-lucide="shield-alert" class="w-6 h-6"></i>
+          </div>
+          <h3 class="text-lg font-extrabold text-red-800" id="blocked-title">Your Trial / Access Has Ended</h3>
+          <p class="text-xs sm:text-sm text-red-700 max-w-lg mx-auto font-bn" id="blocked-msg">
+            আপনার ট্রায়াল মেয়াদ শেষ হয়েছে অথবা অ্যাডমিন অ্যাক্সেস বন্ধ করেছেন। ফুল ভার্সন কিনতে বা রিনিউ করতে নিচের বাটনে যোগাযোগ করুন।
+          </p>
+          <a href="https://wa.me/918158874131?text=Hi%20Sovan%20Web%20Studio,%20please%20renew%20my%20Web%20App%20access." target="_blank" rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#059669] text-white text-xs font-bold shadow-md">
+            Contact on WhatsApp (8158874131)
+          </a>
+        </div>
+
+        <!-- APPS CATALOG SECTION (All Apps & Favourites / Most Used) -->
+        <div id="portal-apps-section" class="space-y-4">
+          <div class="bg-white rounded-2xl p-4 border border-emerald-100 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h3 id="portal-section-heading" class="text-sm sm:text-base font-extrabold text-[#064E3B]">All Available Web Apps (<span id="apps-visible-count">0</span>)</h3>
+            <input id="apps-search" type="search" placeholder="Search web apps..." class="w-full sm:w-64 px-3.5 py-2 rounded-xl border border-emerald-200 bg-slate-50 text-xs sm:text-sm outline-none focus:border-[#059669]" />
+          </div>
+          <div id="apps-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+        </div>
+
+        <!-- MESSAGES & UPDATES SECTION (Saved Real-Time Broadcasts, Direct Messages & Image Ads) -->
+        <div id="portal-messages-section" class="hidden space-y-4">
+          <div class="bg-white rounded-2xl p-4 border border-emerald-100 shadow-sm flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-sm sm:text-base font-extrabold text-[#064E3B]">🔔 Admin Messages, Info &amp; Special Offers</h3>
+              <p class="text-[11px] text-slate-500 font-bn">অ্যাডমিনের পাঠানো সমস্ত মেসেজ, গুরুত্বপূর্ণ তথ্য এবং অফার এখানে সেভ থাকে।</p>
+            </div>
+            <button type="button" id="btn-mark-all-read" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#059669] border border-emerald-200 text-xs font-bold transition">
+              ✓ Mark All Read
+            </button>
+          </div>
+          <div id="messages-list" class="space-y-4"></div>
+        </div>
+
+        <!-- CHANGE PASSWORD SECTION -->
+        <div id="portal-password-section" class="hidden bg-white rounded-2xl p-6 border border-emerald-100 shadow-sm max-w-lg space-y-4">
+          <div class="border-b border-emerald-100 pb-3">
+            <h3 class="text-base font-extrabold text-[#064E3B]">🔑 Change Your Password</h3>
+            <p class="text-xs text-slate-500 font-bn mt-0.5">এখান থেকে নিজের পছন্দমতো নতুন পাসওয়ার্ড সেট করুন। নতুন পাসওয়ার্ড সেট করলে আগের/রিসেট করা পাসওয়ার্ড আর কাজ করবে না।</p>
+            <p id="cp-meta-info" class="text-[11px] text-[#059669] font-semibold mt-1.5"></p>
+          </div>
+          <form id="change-pw-form" autocomplete="off" class="space-y-3.5">
+            <div>
+              <label for="cp-current" class="block text-xs font-semibold text-slate-700 mb-1">Current Password *</label>
+              <div class="relative">
+                <input id="cp-current" type="password" required autocomplete="new-password" placeholder="Enter current or reset password" class="w-full px-3.5 py-2.5 pr-12 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#059669]" />
+                <button type="button" data-pw-target="cp-current" class="btn-toggle-pw absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 hover:text-[#059669]">Show</button>
+              </div>
+            </div>
+            <div>
+              <label for="cp-new" class="block text-xs font-semibold text-slate-700 mb-1">New Password (min 6 chars) *</label>
+              <div class="relative">
+                <input id="cp-new" type="password" minlength="6" required autocomplete="new-password" placeholder="Enter your new password" class="w-full px-3.5 py-2.5 pr-12 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#059669]" />
+                <button type="button" data-pw-target="cp-new" class="btn-toggle-pw absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 hover:text-[#059669]">Show</button>
+              </div>
+            </div>
+            <div>
+              <label for="cp-confirm" class="block text-xs font-semibold text-slate-700 mb-1">Confirm New Password *</label>
+              <input id="cp-confirm" type="password" minlength="6" required autocomplete="new-password" placeholder="Re-enter new password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#059669]" />
+            </div>
+            <p id="cp-status" class="hidden text-xs font-semibold"></p>
+            <button type="submit" id="btn-cp-submit" class="px-6 py-2.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs font-bold transition shadow-sm">
+              Update My Password
+            </button>
+          </form>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- REAL-TIME ADMIN MESSAGE / IMAGE AD POPUP MODAL -->
+  <div id="broadcast-popup-modal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border-2 border-[#C5A059] animate-[fadeIn_0.2s_ease-out]">
+      <div class="bg-[#064E3B] text-white px-5 py-3 flex items-center justify-between">
+        <span id="bp-badge" class="px-2.5 py-0.5 rounded-full bg-[#C5A059] text-[#064E3B] text-[10px] font-extrabold uppercase tracking-wider">🔔 New Update</span>
+        <button id="bp-close-x" type="button" class="text-emerald-200 hover:text-white text-lg font-bold leading-none">&times;</button>
+      </div>
+      <div id="bp-image-wrap" class="hidden bg-slate-100">
+        <img id="bp-image" src="" alt="Announcement" class="w-full max-h-64 object-cover" />
+      </div>
+      <div class="p-5 space-y-3">
+        <h3 id="bp-title" class="text-lg font-extrabold text-[#064E3B]"></h3>
+        <p id="bp-body" class="text-xs sm:text-sm text-slate-600 font-bn whitespace-pre-line leading-relaxed"></p>
+        <p id="bp-time" class="text-[10px] text-slate-400"></p>
+        <div class="flex flex-wrap items-center gap-2 pt-2">
+          <a id="bp-cta-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden flex-1 text-center px-4 py-2.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs font-bold transition">Open Link →</a>
+          <button id="bp-dismiss-btn" type="button" class="flex-1 px-4 py-2.5 rounded-xl bg-[#064E3B] hover:bg-emerald-900 text-white text-xs font-bold transition">Got It (Save in Updates)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROTECTED IN-PORTAL APP RUNNER -->
+  <div id="app-runner-modal" class="fixed inset-0 z-50 hidden bg-slate-950 flex flex-col">
+    <div class="bg-[#064E3B] text-white px-4 py-2.5 flex items-center justify-between border-b border-[#C5A059]">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span id="runner-app-title" class="text-xs sm:text-sm font-bold truncate">Running Web App</span>
+        <span class="hidden sm:inline-block px-2 py-0.5 rounded bg-white/10 text-[10px] text-[#FDE047] font-semibold">Protected Session</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <span id="runner-session-timer" class="text-xs font-mono text-emerald-200">00:00</span>
+        <button id="btn-close-runner" type="button" class="px-3 py-1 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition">Close App</button>
+      </div>
+    </div>
+    <iframe id="runner-iframe" class="flex-1 w-full bg-white border-0" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-downloads"></iframe>
+  </div>
+
+  <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden bg-[#064E3B] text-white px-4 py-3 rounded-xl shadow-xl border border-[#C5A059] text-xs font-semibold"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyCnYiWpRov5P75hAN5qbZmhan-zxoB-HzU",
+      authDomain: "lucky-draw-e6fe8.firebaseapp.com",
+      projectId: "lucky-draw-e6fe8",
+      storageBucket: "lucky-draw-e6fe8.firebasestorage.app",
+      messagingSenderId: "644250546642",
+      appId: "1:644250546642:web:7b4128ac7c5bf16a61980b"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    const DEFAULT_TRIAL_DAYS = 7;
+    const SESSION_STORAGE_KEY = "sws_portal_user_v1";
+    let currentUserProfile = null;
+    let localSessionId = null;
+    let listedApps = [];
+    let allBroadcasts = [];
+    let activePortalTab = "all"; // "all" | "fav" | "messages" | "password"
+    let activeRunnerTimer = null;
+    let portalUsageTimer = null;
+    let countdownInterval = null;
+    let runnerSeconds = 0;
+    let activeRunnerAppId = null;
+    let unsubUserDoc = null;
+    let unsubAppsCol = null;
+    let unsubBroadcasts = null;
+    let activePopupBroadcastId = null;
+
+    function showToast(msg) {
+      const el = document.getElementById("toast-box");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      setTimeout(() => el.classList.add("hidden"), 3500);
+    }
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function formatUsageDuration(totalSec, fallbackMins) {
+      const secs = typeof totalSec === "number" && totalSec > 0 ? totalSec : (fallbackMins || 0) * 60;
+      const h = Math.floor(secs / 3600);
+      const m = Math.floor((secs % 3600) / 60);
+      const s = secs % 60;
+      if (h > 0) return `${h}h ${m}m ${s}s`;
+      return `${m}m ${s}s`;
+    }
+
+    async function hashPassword(pw) {
+      try {
+        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("SWS_SALT_" + pw));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+      } catch (e) {
+        return btoa(unescape(encodeURIComponent("SWS_" + pw)));
+      }
+    }
+
+    // Password Show/Hide toggles
+    document.querySelectorAll(".btn-toggle-pw").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const input = document.getElementById(btn.getAttribute("data-pw-target"));
+        if (!input) return;
+        const isPw = input.type === "password";
+        input.type = isPw ? "text" : "password";
+        btn.textContent = isPw ? "Hide" : "Show";
+      });
+    });
+
+    // Live Promo Banner
+    try {
+      db.collection("portal_offers").doc("active_deal").onSnapshot((doc) => {
+        if (!doc.exists) return;
+        const d = doc.data();
+        document.getElementById("live-promo-banner").classList.toggle("hidden", d.enabled === false);
+        if (d.badge) document.getElementById("promo-badge").textContent = d.badge;
+        if (d.title) document.getElementById("promo-title").textContent = d.title;
+        if (d.description) document.getElementById("promo-desc").textContent = d.description;
+        if (d.ctaText) document.getElementById("promo-cta-text").textContent = d.ctaText;
+        const waNum = String(d.whatsapp || "8158874131").replace(/\D/g, "");
+        const msg = encodeURIComponent(d.waMessage || `Hi Sovan Web Studio, I am interested in: ${d.title || "Custom Branded Web App / SaaS"}`);
+        document.getElementById("promo-wa-btn").href = `https://wa.me/91${waNum}?text=${msg}`;
+      }, () => {});
+    } catch (e) {}
+
+    // Auth Tabs
+    document.getElementById("auth-tab-login").addEventListener("click", () => {
+      document.getElementById("auth-error").classList.add("hidden");
+      document.getElementById("login-form").classList.remove("hidden");
+      document.getElementById("signup-form").classList.add("hidden");
+      document.getElementById("auth-tab-login").className = "py-2 rounded-lg text-xs font-bold bg-[#065F46] text-white transition";
+      document.getElementById("auth-tab-signup").className = "py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition";
+    });
+    document.getElementById("auth-tab-signup").addEventListener("click", () => {
+      document.getElementById("auth-error").classList.add("hidden");
+      document.getElementById("signup-form").classList.remove("hidden");
+      document.getElementById("login-form").classList.add("hidden");
+      document.getElementById("auth-tab-signup").className = "py-2 rounded-lg text-xs font-bold bg-[#065F46] text-white transition";
+      document.getElementById("auth-tab-login").className = "py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition";
+    });
+
+    // Forgot Password -> WhatsApp
+    document.getElementById("btn-forgot-pw").addEventListener("click", () => {
+      const phone = document.getElementById("login-phone").value.replace(/\D/g, "");
+      const msg = encodeURIComponent(`Hi Sovan Web Studio, I forgot my portal password for WhatsApp number: ${phone || "(not entered)"}. Please help.`);
+      window.open(`https://wa.me/918158874131?text=${msg}`, "_blank", "noopener,noreferrer");
+    });
+
+    // Sidebar Navigation
+    function switchPortalTab(tab) {
+      activePortalTab = tab;
+      document.querySelectorAll(".side-nav-btn").forEach(btn => {
+        btn.className = "side-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-emerald-50 transition";
+      });
+      const activeBtn = document.getElementById("side-nav-" + tab);
+      if (activeBtn) {
+        activeBtn.className = "side-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold bg-[#065F46] text-white transition shadow-sm";
+      }
+
+      const isPwTab = tab === "password";
+      const isMsgTab = tab === "messages";
+      document.getElementById("portal-password-section").classList.toggle("hidden", !isPwTab);
+      document.getElementById("portal-messages-section").classList.toggle("hidden", !isMsgTab);
+      document.getElementById("portal-apps-section").classList.toggle("hidden", isPwTab || isMsgTab || !isUserAllowed(currentUserProfile));
+
+      if (isMsgTab) {
+        renderMessagesSection();
+      } else if (!isPwTab) {
+        document.getElementById("portal-section-heading").innerHTML = tab === "fav"
+          ? `⭐ Most Used &amp; Favourite Apps (<span id="apps-visible-count">0</span>)`
+          : `📱 All Available Web Apps (<span id="apps-visible-count">0</span>)`;
+        renderAppsGrid();
+      }
+    }
+
+    document.getElementById("side-nav-all").addEventListener("click", () => switchPortalTab("all"));
+    document.getElementById("side-nav-fav").addEventListener("click", () => switchPortalTab("fav"));
+    document.getElementById("side-nav-messages").addEventListener("click", () => switchPortalTab("messages"));
+    document.getElementById("side-nav-password").addEventListener("click", () => switchPortalTab("password"));
+
+    // Live Reverse Countdown Timer
+    function startCountdownTimer(expiresAtMs) {
+      clearInterval(countdownInterval);
+      function tick() {
+        const el = document.getElementById("user-countdown-text");
+        const navBadge = document.getElementById("nav-trial-badge");
+        if (!expiresAtMs) {
+          el.textContent = "Unlimited";
+          navBadge.textContent = "Unlimited";
+          return;
+        }
+        const diff = expiresAtMs - Date.now();
+        if (diff <= 0) {
+          el.textContent = "00d 00h 00m 00s (Expired)";
+          navBadge.textContent = "Expired";
+          clearInterval(countdownInterval);
+          if (currentUserProfile) renderUserStatus(currentUserProfile);
+          return;
+        }
+        const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const m = Math.floor((diff / (1000 * 60)) % 60);
+        const sec = Math.floor((diff / 1000) % 60);
+        const str = `${d}d ${String(h).padStart(2, "0")}h ${String(m).padStart(2, "0")}m ${String(sec).padStart(2, "0")}s`;
+        el.textContent = str;
+        navBadge.textContent = `${d}d ${h}h ${m}m left`;
+      }
+      tick();
+      countdownInterval = setInterval(tick, 1000);
+    }
+
+    // 15-second Precision Usage Heartbeat (Tracks both Portal Browsing & App Runner)
+    function startPortalUsageHeartbeat(phone) {
+      clearInterval(portalUsageTimer);
+      portalUsageTimer = setInterval(() => {
+        const isRunnerOpen = !document.getElementById("app-runner-modal").classList.contains("hidden");
+        const isVisible = document.visibilityState === "visible" || isRunnerOpen;
+        if (isVisible && currentUserProfile && currentUserProfile.phone === phone && isUserAllowed(currentUserProfile)) {
+          const nextTotalSecs = (currentUserProfile.totalSecondsUsed || (currentUserProfile.totalMinutesUsed || 0) * 60) + 15;
+          db.collection("portal_users").doc(phone).update({
+            totalSecondsUsed: firebase.firestore.FieldValue.increment(15),
+            totalMinutesUsed: Math.floor(nextTotalSecs / 60)
+          }).catch(() => {});
+        }
+      }, 15000);
+    }
+
+    // Broadcasts / Admin Messages & Image Ads Seen Tracking
+    function getSeenBroadcastIds(phone) {
+      try {
+        return JSON.parse(localStorage.getItem("sws_seen_msg_" + phone) || "[]");
+      } catch (e) { return []; }
+    }
+    function markBroadcastSeen(phone, id) {
+      if (!phone || !id) return;
+      const seen = getSeenBroadcastIds(phone);
+      if (!seen.includes(id)) {
+        seen.push(id);
+        try { localStorage.setItem("sws_seen_msg_" + phone, JSON.stringify(seen)); } catch (e) {}
+      }
+      updateBroadcastBadges();
+    }
+    function markAllBroadcastsSeen() {
+      if (!currentUserProfile) return;
+      const ids = getRelevantBroadcasts().map(b => b.id);
+      try { localStorage.setItem("sws_seen_msg_" + currentUserProfile.phone, JSON.stringify(ids)); } catch (e) {}
+      updateBroadcastBadges();
+      renderMessagesSection();
+      showToast("All messages marked as read.");
+    }
+    document.getElementById("btn-mark-all-read").addEventListener("click", markAllBroadcastsSeen);
+
+    function getRelevantBroadcasts() {
+      const phone = currentUserProfile ? currentUserProfile.phone : "";
+      return allBroadcasts.filter(b => b.enabled !== false && (!b.targetPhone || b.targetPhone === "ALL" || b.targetPhone === phone));
+    }
+
+    function updateBroadcastBadges() {
+      if (!currentUserProfile) return;
+      const relevant = getRelevantBroadcasts();
+      const seen = getSeenBroadcastIds(currentUserProfile.phone);
+      const unread = relevant.filter(b => !seen.includes(b.id)).length;
+      const badge = document.getElementById("side-cnt-msg");
+      if (unread > 0) {
+        badge.textContent = `${unread} new`;
+        badge.className = "px-2 py-0.5 rounded-full text-[10px] bg-red-500 text-white font-bold animate-pulse";
+      } else {
+        badge.textContent = String(relevant.length);
+        badge.className = "px-2 py-0.5 rounded-full text-[10px] bg-emerald-100 text-[#065F46]";
+      }
+    }
+
+    function showBroadcastPopup(b) {
+      if (!b || !currentUserProfile) return;
+      activePopupBroadcastId = b.id;
+      document.getElementById("bp-badge").textContent = b.badge || (b.targetPhone && b.targetPhone !== "ALL" ? "📩 Direct Message" : "📢 Announcement");
+      document.getElementById("bp-title").textContent = b.title || "Update from Sovan Web Studio";
+      document.getElementById("bp-body").textContent = String(b.message || "").replace(/\{name\}/gi, currentUserProfile.name || "Member");
+      document.getElementById("bp-time").textContent = b.createdAtStr || "";
+      const imgWrap = document.getElementById("bp-image-wrap");
+      const imgEl = document.getElementById("bp-image");
+      if (b.imageUrl) {
+        imgEl.src = b.imageUrl;
+        imgWrap.classList.remove("hidden");
+      } else {
+        imgWrap.classList.add("hidden");
+        imgEl.src = "";
+      }
+      const ctaEl = document.getElementById("bp-cta-link");
+      if (b.ctaUrl) {
+        ctaEl.href = b.ctaUrl;
+        ctaEl.textContent = b.ctaText || "Learn More →";
+        ctaEl.classList.remove("hidden");
+      } else {
+        ctaEl.classList.add("hidden");
+      }
+      document.getElementById("broadcast-popup-modal").classList.remove("hidden");
+    }
+
+    function dismissBroadcastPopup() {
+      document.getElementById("broadcast-popup-modal").classList.add("hidden");
+      if (activePopupBroadcastId && currentUserProfile) {
+        markBroadcastSeen(currentUserProfile.phone, activePopupBroadcastId);
+        activePopupBroadcastId = null;
+      }
+    }
+    document.getElementById("bp-close-x").addEventListener("click", dismissBroadcastPopup);
+    document.getElementById("bp-dismiss-btn").addEventListener("click", dismissBroadcastPopup);
+
+    function renderMessagesSection() {
+      const list = document.getElementById("messages-list");
+      const relevant = getRelevantBroadcasts();
+      const seen = currentUserProfile ? getSeenBroadcastIds(currentUserProfile.phone) : [];
+      if (!relevant.length) {
+        list.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-xs text-slate-400 border border-slate-200">No messages or announcements from Admin yet.</div>`;
+        return;
+      }
+      list.innerHTML = relevant.map(b => {
+        const isUnread = !seen.includes(b.id);
+        const isDirect = b.targetPhone && b.targetPhone !== "ALL";
+        return `
+          <div class="bg-white rounded-2xl overflow-hidden border ${isUnread ? 'border-amber-400 ring-2 ring-amber-100' : 'border-emerald-100'} shadow-sm">
+            ${b.imageUrl ? `<img src="${escapeHtml(b.imageUrl)}" alt="Offer Image" class="w-full max-h-72 object-cover border-b border-emerald-50" />` : ''}
+            <div class="p-5 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase ${isDirect ? 'bg-purple-100 text-purple-800' : 'bg-emerald-100 text-[#064E3B]'}">${escapeHtml(b.badge || (isDirect ? '📩 Direct For You' : '📢 Broadcast'))}</span>
+                  ${isUnread ? `<span class="px-2 py-0.5 rounded-full bg-red-500 text-white text-[9px] font-bold uppercase">New</span>` : ''}
+                </div>
+                <span class="text-[11px] text-slate-400">${escapeHtml(b.createdAtStr || '')}</span>
+              </div>
+              <h4 class="text-base font-extrabold text-[#064E3B]">${escapeHtml(b.title)}</h4>
+              <p class="text-xs sm:text-sm text-slate-600 font-bn whitespace-pre-line leading-relaxed">${escapeHtml(String(b.message || "").replace(/\{name\}/gi, (currentUserProfile && currentUserProfile.name) || "Member"))}</p>
+              ${b.ctaUrl ? `<div class="pt-1"><a href="${escapeHtml(b.ctaUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs font-bold transition">${escapeHtml(b.ctaText || 'Open Link →')}</a></div>` : ''}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function enterPortalSession(phone, sessId) {
+      try { localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({ phone, sessId })); } catch (e) {}
+      localSessionId = sessId;
+
+      document.getElementById("auth-view").classList.add("hidden");
+      document.getElementById("portal-view").classList.remove("hidden");
+      document.getElementById("nav-user-controls").classList.remove("hidden");
+      document.getElementById("nav-user-email").textContent = "+91 " + phone;
+
+      if (unsubUserDoc) unsubUserDoc();
+      if (unsubAppsCol) unsubAppsCol();
+      if (unsubBroadcasts) unsubBroadcasts();
+
+      unsubUserDoc = db.collection("portal_users").doc(phone).onSnapshot((doc) => {
+        if (!doc.exists) { logoutPortal(); return; }
+        const data = doc.data();
+        currentUserProfile = data;
+
+        if (data.activeSessionId && localSessionId && data.activeSessionId !== localSessionId) {
+          closeAppRunner();
+          showToast("Logged out: Account opened on another device.");
+          logoutPortal();
+          return;
+        }
+        if (activeRunnerAppId && !isAppAllowedForUser(activeRunnerAppId, data)) { closeAppRunner(); showToast("Access to this app was updated by Admin."); }
+        renderUserStatus(data);
+        renderAppsGrid();
+        updateBroadcastBadges();
+      }, () => {});
+
+      unsubAppsCol = db.collection("portal_apps").orderBy("createdAt", "desc").onSnapshot((snap) => {
+        listedApps = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderAppsGrid();
+      }, () => {});
+
+      unsubBroadcasts = db.collection("portal_broadcasts").orderBy("createdAtMs", "desc").onSnapshot((snap) => {
+        allBroadcasts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        updateBroadcastBadges();
+        if (activePortalTab === "messages") renderMessagesSection();
+        if (currentUserProfile) {
+          const relevant = getRelevantBroadcasts();
+          const seen = getSeenBroadcastIds(currentUserProfile.phone);
+          const latestUnseen = relevant.find(b => !seen.includes(b.id));
+          if (latestUnseen) {
+            showBroadcastPopup(latestUnseen);
+          }
+        }
+      }, () => {});
+
+      startPortalUsageHeartbeat(phone);
+    }
+
+    function logoutPortal() {
+      closeAppRunner();
+      clearInterval(countdownInterval);
+      clearInterval(portalUsageTimer);
+      if (unsubUserDoc) { unsubUserDoc(); unsubUserDoc = null; }
+      if (unsubAppsCol) { unsubAppsCol(); unsubAppsCol = null; }
+      if (unsubBroadcasts) { unsubBroadcasts(); unsubBroadcasts = null; }
+      currentUserProfile = null;
+      try { localStorage.removeItem(SESSION_STORAGE_KEY); } catch (e) {}
+
+      // Clear all credentials cleanly so user must re-enter on next login
+      document.getElementById("login-form").reset();
+      document.getElementById("signup-form").reset();
+      document.getElementById("change-pw-form").reset();
+      document.getElementById("login-phone").value = "";
+      document.getElementById("login-password").value = "";
+      document.getElementById("auth-error").classList.add("hidden");
+
+      document.getElementById("auth-view").classList.remove("hidden");
+      document.getElementById("portal-view").classList.add("hidden");
+      document.getElementById("nav-user-controls").classList.add("hidden");
+    }
+
+    // Login
+    document.getElementById("login-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const err = document.getElementById("auth-error");
+      const btn = document.getElementById("btn-login-submit");
+      err.classList.add("hidden");
+
+      const phone = document.getElementById("login-phone").value.replace(/\D/g, "");
+      const pw = document.getElementById("login-password").value;
+      if (phone.length !== 10) {
+        err.textContent = "Please enter a valid 10-digit WhatsApp number.";
+        err.classList.remove("hidden");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Signing In...";
+      try {
+        const userRef = db.collection("portal_users").doc(phone);
+        const snap = await userRef.get();
+        if (!snap.exists) throw new Error("Account not found. Please click 'Create Account' first.");
+        const data = snap.data();
+        const pwHash = await hashPassword(pw);
+        if (data.passwordHash && data.passwordHash !== pwHash) {
+          throw new Error("Incorrect password. Please try again.");
+        }
+        const newSess = "SESS-" + Date.now() + "-" + Math.floor(Math.random() * 9999);
+        await userRef.update({
+          loginCount: firebase.firestore.FieldValue.increment(1),
+          lastLoginAt: new Date().toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }),
+          activeSessionId: newSess
+        });
+        enterPortalSession(phone, newSess);
+      } catch (error) {
+        err.textContent = error.message || "Could not sign in.";
+        err.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Sign In / Log In & Open Apps";
+      }
+    });
+
+    // Create Account
+    document.getElementById("signup-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const err = document.getElementById("auth-error");
+      const btn = document.getElementById("btn-signup-submit");
+      err.classList.add("hidden");
+
+      const name = document.getElementById("signup-name").value.trim();
+      const phone = document.getElementById("signup-phone").value.replace(/\D/g, "");
+      const pw = document.getElementById("signup-password").value;
+
+      if (!name) { err.textContent = "Please enter your full name."; err.classList.remove("hidden"); return; }
+      if (phone.length !== 10) { err.textContent = "Please enter a valid 10-digit WhatsApp number."; err.classList.remove("hidden"); return; }
+
+      btn.disabled = true;
+      btn.textContent = "Creating Account...";
+      try {
+        const userRef = db.collection("portal_users").doc(phone);
+        const existing = await userRef.get();
+        if (existing.exists) throw new Error("This WhatsApp number is already registered. Please switch to Sign In / Log In.");
+        const pwHash = await hashPassword(pw);
+        const newSess = "SESS-" + Date.now() + "-" + Math.floor(Math.random() * 9999);
+        const expiresMs = Date.now() + DEFAULT_TRIAL_DAYS * 24 * 60 * 60 * 1000;
+
+        await userRef.set({
+          uid: phone,
+          name,
+          phone,
+          passwordHash: pwHash,
+          passwordChangeCount: 0,
+          passwordChangeHistory: [],
+          status: "active",
+          trialDays: DEFAULT_TRIAL_DAYS,
+          expiresAtMs: expiresMs,
+          totalSecondsUsed: 0,
+          totalMinutesUsed: 0,
+          loginCount: 1,
+          lastLoginAt: new Date().toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }),
+          activeSessionId: newSess,
+          appLogs: [],
+          appStats: {},
+          favoriteApps: [],
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        showToast("Account created! Your 7-day free trial is active.");
+        enterPortalSession(phone, newSess);
+      } catch (error) {
+        err.textContent = error.message || "Could not create account.";
+        err.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Create Free Trial Account";
+      }
+    });
+
+    // Self-Service Change Password (Tracked + Invalidates Admin Reset Password)
+    document.getElementById("change-pw-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUserProfile) return;
+      const curPw = document.getElementById("cp-current").value;
+      const newPw = document.getElementById("cp-new").value;
+      const confPw = document.getElementById("cp-confirm").value;
+      const statusEl = document.getElementById("cp-status");
+      const btn = document.getElementById("btn-cp-submit");
+
+      statusEl.classList.remove("hidden");
+      if (newPw.length < 6) {
+        statusEl.textContent = "✗ New password must be at least 6 characters.";
+        statusEl.className = "text-xs font-semibold text-red-600";
+        return;
+      }
+      if (newPw !== confPw) {
+        statusEl.textContent = "✗ New passwords do not match.";
+        statusEl.className = "text-xs font-semibold text-red-600";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Updating...";
+      try {
+        const curHash = await hashPassword(curPw);
+        if (currentUserProfile.passwordHash && currentUserProfile.passwordHash !== curHash) {
+          throw new Error("Current password is incorrect.");
+        }
+        const newHash = await hashPassword(newPw);
+        const nowStr = new Date().toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
+        await db.collection("portal_users").doc(currentUserProfile.phone).update({
+          passwordHash: newHash,
+          passwordChangedAt: nowStr,
+          passwordChangeCount: firebase.firestore.FieldValue.increment(1),
+          passwordChangeHistory: firebase.firestore.FieldValue.arrayUnion({
+            changedAt: nowStr,
+            type: "User Self-Change"
+          })
+        });
+        document.getElementById("change-pw-form").reset();
+        statusEl.textContent = "✓ Password updated! Your old/reset password is no longer valid.";
+        statusEl.className = "text-xs font-semibold text-emerald-700";
+        showToast("Password updated successfully!");
+      } catch (err) {
+        statusEl.textContent = "✗ " + err.message;
+        statusEl.className = "text-xs font-semibold text-red-600";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Update My Password";
+      }
+    });
+
+    document.getElementById("btn-logout").addEventListener("click", logoutPortal);
+
+    function isUserAllowed(data) {
+      if (!data) return false;
+      if (data.status !== "active") return false;
+      if (data.expiresAtMs && Date.now() > data.expiresAtMs) return false;
+      return true;
+    }
+
+    function isAppAllowedForUser(appId, user) {
+      if (!user) return false;
+      if (user.appAccessMode === "custom") {
+        const allowed = Array.isArray(user.allowedAppIds) ? user.allowedAppIds : [];
+        return allowed.includes(appId);
+      }
+      return true;
+    }
+
+    function renderUserStatus(data) {
+      document.getElementById("user-display-name").textContent = data.name || ("+91 " + data.phone);
+      document.getElementById("user-usage-text").textContent = formatUsageDuration(data.totalSecondsUsed, data.totalMinutesUsed);
+
+      const cpMeta = document.getElementById("cp-meta-info");
+      if (cpMeta) {
+        const cnt = data.passwordChangeCount || 0;
+        cpMeta.textContent = cnt > 0
+          ? `Password changed ${cnt} time(s) • Last changed: ${data.passwordChangedAt || "-"}`
+          : "You have not changed your password yet.";
+      }
+
+      const expDate = data.expiresAtMs ? new Date(data.expiresAtMs).toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "Unlimited";
+      document.getElementById("user-expiry-text").textContent = expDate;
+      startCountdownTimer(data.expiresAtMs);
+
+      const allowed = isUserAllowed(data);
+      if (data.status !== "active") {
+        document.getElementById("blocked-title").textContent = "Access Paused by Admin";
+      } else if (data.expiresAtMs && Date.now() > data.expiresAtMs) {
+        document.getElementById("blocked-title").textContent = "Your Trial Period Has Expired";
+      }
+
+      document.getElementById("access-blocked-card").classList.toggle("hidden", allowed);
+      if (activePortalTab !== "password" && activePortalTab !== "messages") {
+        document.getElementById("portal-apps-section").classList.toggle("hidden", !allowed);
+      }
+      if (!allowed) closeAppRunner();
+    }
+
+    async function toggleFavoriteApp(appId) {
+      if (!currentUserProfile || !currentUserProfile.phone) return;
+      const favs = Array.isArray(currentUserProfile.favoriteApps) ? [...currentUserProfile.favoriteApps] : [];
+      const idx = favs.indexOf(appId);
+      if (idx >= 0) favs.splice(idx, 1);
+      else favs.push(appId);
+      await db.collection("portal_users").doc(currentUserProfile.phone).update({ favoriteApps: favs }).catch(() => {});
+    }
+
+    function renderAppsGrid() {
+      const grid = document.getElementById("apps-grid");
+      const q = (document.getElementById("apps-search")?.value || "").toLowerCase().trim();
+      const stats = (currentUserProfile && currentUserProfile.appStats) || {};
+      const favs = (currentUserProfile && Array.isArray(currentUserProfile.favoriteApps)) ? currentUserProfile.favoriteApps : [];
+
+      const activeApps = listedApps.filter(a => a.enabled !== false && isAppAllowedForUser(a.id, currentUserProfile));
+      const favOrUsedApps = activeApps.filter(a => favs.includes(a.id) || (stats[a.id] || 0) > 0)
+        .sort((a, b) => (stats[b.id] || 0) - (stats[a.id] || 0));
+
+      document.getElementById("side-cnt-all").textContent = String(activeApps.length);
+      document.getElementById("side-cnt-fav").textContent = String(favOrUsedApps.length);
+
+      const sourceList = activePortalTab === "fav" ? favOrUsedApps : activeApps;
+      const visible = sourceList.filter(a => !q || `${a.title || ""} ${a.category || ""} ${a.description || ""}`.toLowerCase().includes(q));
+
+      const cntEl = document.getElementById("apps-visible-count");
+      if (cntEl) cntEl.textContent = String(visible.length);
+
+      if (!visible.length) {
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-8 text-center text-xs text-slate-400 border border-slate-200">${activePortalTab === "fav" ? "No favourite or used apps yet. Launch or star an app to see it here!" : "No matching web apps found."}</div>`;
+        return;
+      }
+
+      grid.innerHTML = visible.map(app => {
+        const useCount = stats[app.id] || 0;
+        const isFav = favs.includes(app.id);
+        return `
+          <div class="bg-white rounded-2xl p-5 border border-emerald-100 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-[#059669] text-[10px] font-bold uppercase border border-emerald-200">${escapeHtml(app.category || "Web App")}</span>
+                <div class="flex items-center gap-2">
+                  ${useCount > 0 ? `<span class="text-[10px] font-bold text-slate-500">Used ${useCount}x</span>` : ''}
+                  <button type="button" data-fav-id="${escapeHtml(app.id)}" class="btn-fav-app text-base leading-none ${isFav ? 'text-amber-400' : 'text-slate-300 hover:text-amber-400'}" title="Toggle Favourite">★</button>
+                </div>
+              </div>
+              <h3 class="text-base font-extrabold text-[#064E3B]">${escapeHtml(app.title)}</h3>
+              <p class="text-xs text-slate-500 mt-1 leading-relaxed">${escapeHtml(app.description || "Interactive web application by Sovan Web Studio.")}</p>
+            </div>
+            <button type="button" data-launch-id="${escapeHtml(app.id)}" class="btn-launch-app w-full py-2.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs font-bold transition shadow-sm">
+              Launch App →
+            </button>
+          </div>
+        `;
+      }).join("");
+
+      grid.querySelectorAll(".btn-fav-app").forEach(btn => {
+        btn.addEventListener("click", () => toggleFavoriteApp(btn.getAttribute("data-fav-id")));
+      });
+      grid.querySelectorAll(".btn-launch-app").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const app = listedApps.find(x => x.id === btn.getAttribute("data-launch-id"));
+          if (app) openAppRunner(app);
+        });
+      });
+    }
+
+    function openAppRunner(app) {
+      if (!isUserAllowed(currentUserProfile)) return showToast("Your access is currently inactive.");
+      if (!isAppAllowedForUser(app.id, currentUserProfile)) return showToast("This app is restricted for your account.");
+      activeRunnerAppId = app.id;
+      runnerSeconds = 0;
+      document.getElementById("runner-app-title").textContent = app.title;
+      document.getElementById("runner-session-timer").textContent = "00:00";
+      const uidParam = currentUserProfile && currentUserProfile.phone ? encodeURIComponent(currentUserProfile.phone) : "member";
+      const sep = app.url.includes("?") ? "&" : "?";
+      document.getElementById("runner-iframe").src = `${app.url}${sep}sws_uid=${uidParam}`;
+      document.getElementById("app-runner-modal").classList.remove("hidden");
+
+      if (currentUserProfile && currentUserProfile.phone) {
+        const logEntry = {
+          app: app.title,
+          openedAt: new Date().toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })
+        };
+        const upd = { appLogs: firebase.firestore.FieldValue.arrayUnion(logEntry) };
+        upd[`appStats.${app.id}`] = firebase.firestore.FieldValue.increment(1);
+        db.collection("portal_users").doc(currentUserProfile.phone).update(upd).catch(() => {});
+      }
+
+      clearInterval(activeRunnerTimer);
+      activeRunnerTimer = setInterval(() => {
+        runnerSeconds++;
+        const m = String(Math.floor(runnerSeconds / 60)).padStart(2, "0");
+        const sec = String(runnerSeconds % 60).padStart(2, "0");
+        document.getElementById("runner-session-timer").textContent = `${m}:${sec}`;
+      }, 1000);
+    }
+
+    function closeAppRunner() {
+      activeRunnerAppId = null;
+      clearInterval(activeRunnerTimer);
+      document.getElementById("runner-iframe").src = "about:blank";
+      document.getElementById("app-runner-modal").classList.add("hidden");
+    }
+
+    document.getElementById("apps-search").addEventListener("input", renderAppsGrid);
+    document.getElementById("btn-close-runner").addEventListener("click", closeAppRunner);
+    if (window.lucide) window.lucide.createIcons();
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(SESSION_STORAGE_KEY) || "null");
+      if (saved && saved.phone && saved.sessId) {
+        enterPortalSession(saved.phone, saved.sessId);
+      }
+    } catch (e) {}
+  </script>
+</body>
+</html>
