@@ -119,6 +119,10 @@
           <input id="signup-phone" type="tel" maxlength="10" autocomplete="off" required placeholder="10-digit WhatsApp number" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#059669]" />
         </div>
         <div>
+          <label for="signup-ref" class="block text-xs font-semibold text-slate-700 mb-1">Friend's Referral WhatsApp (Optional — Get +3 Extra Days!)</label>
+          <input id="signup-ref" type="tel" maxlength="10" placeholder="10-digit WhatsApp of friend who invited you" class="w-full px-3.5 py-2 rounded-xl border border-emerald-200 bg-emerald-50/30 text-xs sm:text-sm outline-none focus:border-[#059669]" />
+        </div>
+        <div>
           <label for="signup-password" class="block text-xs font-semibold text-slate-700 mb-1">Create Password (min 6 chars)</label>
           <div class="relative">
             <input id="signup-password" type="password" minlength="6" autocomplete="new-password" required placeholder="Letters + Numbers + Symbols (e.g. Sovan@123)" class="w-full px-3.5 py-2.5 pr-12 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#059669]" />
@@ -171,6 +175,10 @@
           </button>
           <button type="button" id="side-nav-password" class="side-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-emerald-50 transition">
             <span>🔑 Change Password</span>
+          </button>
+          <button type="button" id="side-nav-refer" class="side-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-emerald-50 transition">
+            <span>🎁 Refer &amp; Earn (+3 Days)</span>
+            <span id="side-cnt-refer" class="px-2 py-0.5 rounded-full text-[10px] bg-amber-100 text-amber-900">0</span>
           </button>
           <button type="button" id="side-nav-support" class="side-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-emerald-50 transition">
             <span>🛠️ Contact Admin / Feedback</span>
@@ -233,9 +241,12 @@
 
         <!-- APPS CATALOG SECTION (All Apps & Favourites / Most Used) -->
         <div id="portal-apps-section" class="space-y-4">
-          <div class="bg-white rounded-2xl p-4 border border-emerald-100 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <h3 id="portal-section-heading" class="text-sm sm:text-base font-extrabold text-[#064E3B]">All Available Web Apps (<span id="apps-visible-count">0</span>)</h3>
-            <input id="apps-search" type="search" placeholder="Search web apps..." class="w-full sm:w-64 px-3.5 py-2 rounded-xl border border-emerald-200 bg-slate-50 text-xs sm:text-sm outline-none focus:border-[#059669]" />
+          <div class="bg-white rounded-2xl p-4 border border-emerald-100 shadow-sm space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <h3 id="portal-section-heading" class="text-sm sm:text-base font-extrabold text-[#064E3B]">All Available Web Apps (<span id="apps-visible-count">0</span>)</h3>
+              <input id="apps-search" type="search" placeholder="Search web apps..." class="w-full sm:w-64 px-3.5 py-2 rounded-xl border border-emerald-200 bg-slate-50 text-xs sm:text-sm outline-none focus:border-[#059669]" />
+            </div>
+            <div id="apps-category-pills" class="flex flex-wrap items-center gap-1.5"></div>
           </div>
           <div id="apps-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4"></div>
         </div>
@@ -352,6 +363,39 @@
           </div>
         </div>
 
+        <!-- REFER & EARN SECTION -->
+        <div id="portal-refer-section" class="hidden space-y-4">
+          <div class="bg-gradient-to-br from-[#064E3B] to-[#065F46] text-white rounded-2xl p-6 shadow-md space-y-3">
+            <span class="inline-block px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-[10px] font-extrabold uppercase tracking-wider">🎁 Refer &amp; Earn Free Days</span>
+            <h3 class="text-lg sm:text-xl font-extrabold">Invite Friends &amp; Earn +3 Extra Days Each!</h3>
+            <p class="text-xs sm:text-sm text-emerald-100 font-bn">আপনার বন্ধুরা এই লিংক বা রেফারেল নম্বর দিয়ে জয়েন করলেই আপনি ও আপনার বন্ধু দুজনেই <strong>+৩ দিন করে ফ্রি অ্যাক্সেস</strong> পাবেন!</p>
+            <div class="bg-black/25 rounded-xl p-3.5 border border-white/15 flex flex-wrap items-center justify-between gap-3">
+              <div class="min-w-0">
+                <p class="text-[10px] uppercase text-[#FDE047] font-bold">Your Referral Invite Link &amp; Code</p>
+                <p id="refer-link-text" class="text-xs font-mono text-white truncate mt-0.5">-</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" id="btn-copy-refer-link" class="px-3.5 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold transition">📋 Copy Link</button>
+                <a id="btn-share-refer-wa" href="#" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-lg bg-green-500 hover:bg-green-600 text-white text-xs font-extrabold transition">💬 Share on WhatsApp</a>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3 pt-1">
+              <div class="bg-white/10 rounded-xl p-3">
+                <p class="text-[10px] text-emerald-200 uppercase font-bold">Friends Joined</p>
+                <p id="refer-total-count" class="text-xl font-extrabold text-white mt-0.5">0</p>
+              </div>
+              <div class="bg-white/10 rounded-xl p-3">
+                <p class="text-[10px] text-emerald-200 uppercase font-bold">Bonus Days Earned</p>
+                <p id="refer-bonus-days" class="text-xl font-extrabold text-[#FDE047] mt-0.5">0 Days</p>
+              </div>
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl p-5 border border-emerald-100 shadow-sm space-y-2.5">
+            <h4 class="text-sm font-extrabold text-[#064E3B]">👥 My Referred Friends</h4>
+            <div id="refer-history-list" class="space-y-2 text-xs text-slate-600"></div>
+          </div>
+        </div>
+
         <!-- CLEAN BLANK / CLOSED MENU STATE -->
         <div id="portal-blank-state" class="hidden bg-white/70 rounded-2xl border border-dashed border-emerald-200 p-12 text-center space-y-2">
           <p class="text-sm font-bold text-[#064E3B]">Window Closed</p>
@@ -361,6 +405,25 @@
 
     </div>
   </section>
+
+  <!-- APP STAR RATING & REVIEW MODAL -->
+  <div id="app-rate-modal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-emerald-200 space-y-3">
+      <div class="flex items-center justify-between border-b border-emerald-100 pb-2.5">
+        <h3 id="rate-modal-title" class="text-sm font-extrabold text-[#064E3B]">⭐ Rate This App</h3>
+        <button type="button" id="btn-close-rate-modal" class="text-slate-400 hover:text-slate-700 text-lg font-bold leading-none">&times;</button>
+      </div>
+      <div class="flex items-center justify-center gap-2 py-1" id="rate-stars-wrap">
+        <button type="button" data-star="1" class="btn-rate-star text-2xl text-amber-400">★</button>
+        <button type="button" data-star="2" class="btn-rate-star text-2xl text-amber-400">★</button>
+        <button type="button" data-star="3" class="btn-rate-star text-2xl text-amber-400">★</button>
+        <button type="button" data-star="4" class="btn-rate-star text-2xl text-amber-400">★</button>
+        <button type="button" data-star="5" class="btn-rate-star text-2xl text-amber-400">★</button>
+      </div>
+      <textarea id="rate-review-text" rows="2" placeholder="Write a quick review (optional)..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs outline-none focus:border-[#059669]"></textarea>
+      <button type="button" id="btn-submit-rating" class="w-full py-2.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs font-bold transition">Submit Rating ⭐</button>
+    </div>
+  </div>
 
   <!-- REAL-TIME ADMIN MESSAGE / IMAGE AD POPUP MODAL -->
   <div id="broadcast-popup-modal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
@@ -437,7 +500,10 @@
     let localSessionId = null;
     let listedApps = [];
     let allBroadcasts = [];
-    let activePortalTab = "all"; // "all" | "fav" | "messages" | "password"
+    let activePortalTab = "all";
+    let activeCategoryFilter = "ALL";
+    let ratingTargetAppId = null;
+    let selectedStarValue = 5; // "all" | "fav" | "messages" | "password"
     let activeRunnerTimer = null;
     let portalUsageTimer = null;
     let countdownInterval = null;
@@ -628,18 +694,22 @@
       const isPwTab = activePortalTab === "password";
       const isMsgTab = activePortalTab === "messages";
       const isSupTab = activePortalTab === "support";
+      const isRefTab = activePortalTab === "refer";
       const isAppsTab = activePortalTab === "all" || activePortalTab === "fav";
 
       document.getElementById("portal-blank-state").classList.toggle("hidden", !isBlank);
       document.getElementById("portal-password-section").classList.toggle("hidden", !isPwTab);
       document.getElementById("portal-messages-section").classList.toggle("hidden", !isMsgTab);
       document.getElementById("portal-support-section").classList.toggle("hidden", !isSupTab);
+      document.getElementById("portal-refer-section").classList.toggle("hidden", !isRefTab);
       document.getElementById("portal-apps-section").classList.toggle("hidden", !isAppsTab || !isUserAllowed(currentUserProfile));
 
       if (isMsgTab) {
         renderMessagesSection();
       } else if (isSupTab) {
         renderUserSupportTickets();
+      } else if (isRefTab) {
+        renderReferSection();
       } else if (isAppsTab) {
         document.getElementById("portal-section-heading").innerHTML = activePortalTab === "fav"
           ? `⭐ Most Used &amp; Favourite Apps (<span id="apps-visible-count">0</span>)`
@@ -652,6 +722,7 @@
     document.getElementById("side-nav-fav").addEventListener("click", () => switchPortalTab("fav"));
     document.getElementById("side-nav-messages").addEventListener("click", () => switchPortalTab("messages"));
     document.getElementById("side-nav-password").addEventListener("click", () => switchPortalTab("password"));
+    document.getElementById("side-nav-refer").addEventListener("click", () => switchPortalTab("refer"));
     document.getElementById("side-nav-support").addEventListener("click", () => switchPortalTab("support"));
 
     // Live Reverse Countdown Timer
@@ -982,12 +1053,36 @@
         if (existing.exists) throw new Error("This WhatsApp number is already registered. Please switch to Sign In / Log In.");
         const pwHash = await hashPassword(pw);
         const newSess = "SESS-" + Date.now() + "-" + Math.floor(Math.random() * 9999);
-        const expiresMs = Date.now() + DEFAULT_TRIAL_DAYS * 24 * 60 * 60 * 1000;
+        const refPhone = (document.getElementById("signup-ref")?.value || "").replace(/\D/g, "").slice(-10);
+        let validReferrer = "";
+        let bonusDays = 0;
+        if (refPhone.length === 10 && refPhone !== phone) {
+          const refSnap = await db.collection("portal_users").doc(refPhone).get();
+          if (refSnap.exists) {
+            validReferrer = refPhone;
+            bonusDays = 3;
+            const refData = refSnap.data();
+            const refBase = Math.max(Date.now(), refData.expiresAtMs || Date.now());
+            await db.collection("portal_users").doc(refPhone).update({
+              expiresAtMs: refBase + 3 * 24 * 60 * 60 * 1000,
+              referralCount: firebase.firestore.FieldValue.increment(1),
+              referrals: firebase.firestore.FieldValue.arrayUnion({
+                name,
+                phone,
+                joinedAt: new Date().toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })
+              })
+            }).catch(() => {});
+          }
+        }
+        const expiresMs = Date.now() + (DEFAULT_TRIAL_DAYS + bonusDays) * 24 * 60 * 60 * 1000;
         const verCode = String(Math.floor(100000 + Math.random() * 900000));
         const needsVer = Boolean(requireWhatsappVerification);
         const signupDevInfo = await getDeviceDetails(name);
 
         await userRef.set({
+          referredBy: validReferrer,
+          referralCount: 0,
+          referrals: [],
           uid: phone,
           name,
           phone,
@@ -1274,6 +1369,7 @@
 
       renderUserPwHistory(data);
       renderUserSupportTickets();
+      renderReferSection();
       const cpMeta = document.getElementById("cp-meta-info");
       if (cpMeta) {
         const cnt = data.passwordChangeCount || 0;
@@ -1343,7 +1439,25 @@
       document.getElementById("side-cnt-fav").textContent = String(favOrUsedApps.length);
 
       const sourceList = activePortalTab === "fav" ? favOrUsedApps : activeApps;
-      const visible = sourceList.filter(a => !q || `${a.title || ""} ${a.category || ""} ${a.description || ""}`.toLowerCase().includes(q));
+      const cats = ["ALL", ...Array.from(new Set(sourceList.map(a => (a.category || "Web App").trim()).filter(Boolean)))];
+      if (activeCategoryFilter !== "ALL" && !cats.includes(activeCategoryFilter)) activeCategoryFilter = "ALL";
+      const pillsEl = document.getElementById("apps-category-pills");
+      if (pillsEl) {
+        pillsEl.innerHTML = cats.map(c => {
+          const isAct = c === activeCategoryFilter;
+          return `<button type="button" data-cat="${escapeHtml(c)}" class="btn-cat-pill px-3 py-1 rounded-full text-[11px] font-bold transition ${isAct ? 'bg-[#065F46] text-white shadow-sm' : 'bg-emerald-50 text-[#064E3B] hover:bg-emerald-100 border border-emerald-200'}">${c === "ALL" ? "All Categories" : escapeHtml(c)}</button>`;
+        }).join("");
+        pillsEl.querySelectorAll(".btn-cat-pill").forEach(btn => btn.addEventListener("click", () => {
+          activeCategoryFilter = btn.getAttribute("data-cat");
+          renderAppsGrid();
+        }));
+      }
+
+      const visible = sourceList.filter(a => {
+        const matchCat = activeCategoryFilter === "ALL" || (a.category || "Web App").trim() === activeCategoryFilter;
+        const matchQ = !q || `${a.title || ""} ${a.category || ""} ${a.description || ""}`.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
 
       const cntEl = document.getElementById("apps-visible-count");
       if (cntEl) cntEl.textContent = String(visible.length);
@@ -1353,28 +1467,108 @@
         return;
       }
 
-      grid.innerHTML = visible.map(app => {
+      const THEME_MAP = {
+        emerald: { border: "border-emerald-200", pill: "bg-emerald-100 text-emerald-800 border-emerald-200", strip: "from-emerald-600 to-teal-700", btn: "bg-[#059669] hover:bg-[#047857]" },
+        blue:    { border: "border-blue-200",    pill: "bg-blue-100 text-blue-800 border-blue-200",       strip: "from-blue-600 to-indigo-700",   btn: "bg-blue-600 hover:bg-blue-700" },
+        purple:  { border: "border-purple-200",  pill: "bg-purple-100 text-purple-800 border-purple-200", strip: "from-purple-600 to-fuchsia-700",btn: "bg-purple-600 hover:bg-purple-700" },
+        amber:   { border: "border-amber-200",   pill: "bg-amber-100 text-amber-900 border-amber-300",    strip: "from-amber-500 to-orange-600",  btn: "bg-amber-600 hover:bg-amber-700" },
+        rose:    { border: "border-rose-200",    pill: "bg-rose-100 text-rose-800 border-rose-200",       strip: "from-rose-500 to-pink-700",     btn: "bg-rose-600 hover:bg-rose-700" },
+        indigo:  { border: "border-indigo-200",  pill: "bg-indigo-100 text-indigo-800 border-indigo-200", strip: "from-indigo-600 to-slate-800",  btn: "bg-indigo-600 hover:bg-indigo-700" }
+      };
+
+      function formatRichDesc(raw) {
+        let s = escapeHtml(raw || "Interactive web application by Sovan Web Studio.");
+        s = s.replace(/\*\*(.+?)\*\*/g, '<strong class="font-extrabold text-slate-900">$1</strong>');
+        s = s.replace(/\[gold\](.+?)\[\/gold\]/gi, '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-extrabold border border-amber-300">$1</span>');
+        s = s.replace(/\[red\](.+?)\[\/red\]/gi, '<span class="text-rose-600 font-extrabold">$1</span>');
+        s = s.replace(/\[blue\](.+?)\[\/blue\]/gi, '<span class="text-blue-600 font-extrabold">$1</span>');
+        s = s.replace(/\[green\](.+?)\[\/green\]/gi, '<span class="text-emerald-700 font-extrabold">$1</span>');
+        return s;
+      }
+
+      grid.innerHTML = visible.map((app, idx) => {
         const useCount = stats[app.id] || 0;
         const isFav = favs.includes(app.id);
+        const fallbackThemes = ["emerald", "blue", "purple", "amber", "rose", "indigo"];
+        const t = THEME_MAP[app.theme] || THEME_MAP[fallbackThemes[idx % fallbackThemes.length]];
+        const hasPw = Boolean(app.accessPassword && app.accessPassword.trim());
+
         return `
-          <div class="bg-white rounded-2xl p-5 border border-emerald-100 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4">
+          <div class="bg-white rounded-2xl overflow-hidden border ${t.border} shadow-sm hover:shadow-lg transition-all flex flex-col justify-between">
             <div>
-              <div class="flex items-center justify-between gap-2 mb-2">
-                <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-[#059669] text-[10px] font-bold uppercase border border-emerald-200">${escapeHtml(app.category || "Web App")}</span>
-                <div class="flex items-center gap-2">
-                  ${useCount > 0 ? `<span class="text-[10px] font-bold text-slate-500">Used ${useCount}x</span>` : ''}
-                  <button type="button" data-fav-id="${escapeHtml(app.id)}" class="btn-fav-app text-base leading-none ${isFav ? 'text-amber-400' : 'text-slate-300 hover:text-amber-400'}" title="Toggle Favourite">★</button>
+              ${app.imageUrl ? `
+                <div class="relative h-40 w-full bg-slate-100 overflow-hidden border-b ${t.border}">
+                  <img src="${escapeHtml(app.imageUrl)}" alt="${escapeHtml(app.title)}" class="w-full h-full object-cover" />
+                  ${app.badge ? `<span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-slate-950/85 text-[#FDE047] text-[10px] font-extrabold shadow-md">${escapeHtml(app.badge)}</span>` : ''}
                 </div>
+              ` : `
+                <div class="h-2.5 w-full bg-gradient-to-r ${t.strip}"></div>
+              `}
+              <div class="p-5 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase border ${t.pill}">${escapeHtml(app.category || "Web App")}</span>
+                    ${(!app.imageUrl && app.badge) ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-extrabold">${escapeHtml(app.badge)}</span>` : ''}
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    ${useCount > 0 ? `<span class="text-[10px] font-bold text-slate-500">Used ${useCount}x</span>` : ''}
+                    <button type="button" data-fav-id="${escapeHtml(app.id)}" class="btn-fav-app text-base leading-none ${isFav ? 'text-amber-400' : 'text-slate-300 hover:text-amber-400'}" title="Toggle Favourite">★</button>
+                  </div>
+                </div>
+
+                <h3 class="text-base font-extrabold text-[#064E3B] leading-snug">${escapeHtml(app.title)}</h3>
+
+                ${hasPw ? `
+                  <div class="flex items-center justify-between gap-2 bg-amber-50 border border-amber-300 rounded-xl px-3 py-2 text-xs">
+                    <div class="truncate">
+                      <span class="text-[10px] font-bold text-amber-800 uppercase">🔑 App Password:</span>
+                      <span class="font-mono font-extrabold text-slate-900 ml-1">${escapeHtml(app.accessPassword)}</span>
+                    </div>
+                    <button type="button" data-copy-pw="${escapeHtml(app.accessPassword)}" class="btn-copy-app-pw px-2 py-1 rounded-lg bg-amber-400 hover:bg-amber-500 text-slate-950 text-[10px] font-extrabold shrink-0">Copy</button>
+                  </div>
+                ` : ''}
+
+                <div class="text-xs text-slate-600 leading-relaxed whitespace-pre-line">${formatRichDesc(app.description)}</div>
               </div>
-              <h3 class="text-base font-extrabold text-[#064E3B]">${escapeHtml(app.title)}</h3>
-              <p class="text-xs text-slate-500 mt-1 leading-relaxed">${escapeHtml(app.description || "Interactive web application by Sovan Web Studio.")}</p>
             </div>
-            <button type="button" data-launch-id="${escapeHtml(app.id)}" class="btn-launch-app w-full py-2.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs font-bold transition shadow-sm">
-              Launch App →
-            </button>
+
+            <div class="px-5 pb-5 pt-1 space-y-2">
+              <div class="flex items-center justify-between text-[11px] pt-1 border-t border-slate-100">
+                <span class="font-bold text-amber-600">
+                  ${app.ratingCount > 0 ? `⭐ ${Number(app.avgRating || 5).toFixed(1)} <span class="text-slate-400 font-normal">(${app.ratingCount})</span>` : '⭐ New App'}
+                </span>
+                <button type="button" data-rate-id="${escapeHtml(app.id)}" data-rate-title="${escapeHtml(app.title)}" class="btn-open-rate text-[11px] font-bold text-[#059669] hover:underline">
+                  ${(currentUserProfile && currentUserProfile.appRatings && currentUserProfile.appRatings[app.id]) ? `Rated ${currentUserProfile.appRatings[app.id].stars}★ (Edit)` : '★ Rate App'}
+                </button>
+              </div>
+              <button type="button" data-launch-id="${escapeHtml(app.id)}" class="btn-launch-app w-full py-2.5 rounded-xl ${t.btn} text-white text-xs font-extrabold transition shadow-sm">
+                Launch App →
+              </button>
+            </div>
           </div>
         `;
       }).join("");
+
+      grid.querySelectorAll(".btn-open-rate").forEach(btn => {
+        btn.addEventListener("click", () => {
+          ratingTargetAppId = btn.getAttribute("data-rate-id");
+          document.getElementById("rate-modal-title").textContent = "⭐ Rate: " + btn.getAttribute("data-rate-title");
+          const existing = currentUserProfile && currentUserProfile.appRatings && currentUserProfile.appRatings[ratingTargetAppId];
+          selectedStarValue = existing ? existing.stars : 5;
+          document.getElementById("rate-review-text").value = existing ? (existing.review || "") : "";
+          updateStarModalUI();
+          document.getElementById("app-rate-modal").classList.remove("hidden");
+        });
+      });
+
+      grid.querySelectorAll(".btn-copy-app-pw").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const pw = btn.getAttribute("data-copy-pw");
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(pw).then(() => showToast("App Password copied: " + pw));
+          }
+        });
+      });
 
       grid.querySelectorAll(".btn-fav-app").forEach(btn => {
         btn.addEventListener("click", () => toggleFavoriteApp(btn.getAttribute("data-fav-id")));
@@ -1447,6 +1641,73 @@
       } catch (e) {}
     });
     if (window.lucide) window.lucide.createIcons();
+
+    function renderReferSection() {
+      if (!currentUserProfile || !currentUserProfile.phone) return;
+      const base = location.href.split("?")[0];
+      const refUrl = `${base}?ref=${currentUserProfile.phone}`;
+      const refs = Array.isArray(currentUserProfile.referrals) ? currentUserProfile.referrals : [];
+      const refCnt = currentUserProfile.referralCount || refs.length || 0;
+      const cntBadge = document.getElementById("side-cnt-refer");
+      if (cntBadge) cntBadge.textContent = String(refCnt);
+      const linkEl = document.getElementById("refer-link-text");
+      if (linkEl) linkEl.textContent = refUrl;
+      const totEl = document.getElementById("refer-total-count");
+      if (totEl) totEl.textContent = String(refCnt);
+      const daysEl = document.getElementById("refer-bonus-days");
+      if (daysEl) daysEl.textContent = `${refCnt * 3} Days`;
+      const waBtn = document.getElementById("btn-share-refer-wa");
+      if (waBtn) {
+        const msg = encodeURIComponent(`Use Sovan Web Studio's amazing Web Apps! Join with my invite link & get +3 EXTRA FREE Trial Days (10 Days Total): ${refUrl}\n(Or enter Referral WhatsApp: ${currentUserProfile.phone})`);
+        waBtn.href = `https://wa.me/?text=${msg}`;
+      }
+      const listEl = document.getElementById("refer-history-list");
+      if (listEl) {
+        listEl.innerHTML = refs.length
+          ? refs.slice().reverse().map(r => `<div class="flex items-center justify-between bg-emerald-50/50 border border-emerald-100 rounded-xl px-3 py-2"><span><strong>${escapeHtml(r.name || "Friend")}</strong> (+91 ${escapeHtml(r.phone || "")})</span><span class="text-[11px] font-bold text-[#059669]">+3 Days • ${escapeHtml(r.joinedAt || "")}</span></div>`).join("")
+          : `<p class="text-slate-400">No friends joined yet. Share your link above to earn +3 extra days per friend!</p>`;
+      }
+    }
+
+    document.getElementById("btn-copy-refer-link").addEventListener("click", () => {
+      const txt = document.getElementById("refer-link-text").textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => showToast("Referral invite link copied!"));
+      }
+    });
+
+    function updateStarModalUI() {
+      document.querySelectorAll(".btn-rate-star").forEach(b => {
+        const s = Number(b.getAttribute("data-star"));
+        b.className = s <= selectedStarValue ? "btn-rate-star text-2xl text-amber-400 transition transform hover:scale-110" : "btn-rate-star text-2xl text-slate-300 transition transform hover:scale-110";
+      });
+    }
+    document.querySelectorAll(".btn-rate-star").forEach(b => b.addEventListener("click", () => {
+      selectedStarValue = Number(b.getAttribute("data-star"));
+      updateStarModalUI();
+    }));
+    document.getElementById("btn-close-rate-modal").addEventListener("click", () => document.getElementById("app-rate-modal").classList.add("hidden"));
+    document.getElementById("btn-submit-rating").addEventListener("click", async () => {
+      if (!currentUserProfile || !currentUserProfile.phone || !ratingTargetAppId) return;
+      const upd = {};
+      upd[`appRatings.${ratingTargetAppId}`] = {
+        stars: selectedStarValue,
+        review: document.getElementById("rate-review-text").value.trim(),
+        ratedAt: new Date().toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })
+      };
+      await db.collection("portal_users").doc(currentUserProfile.phone).update(upd).catch(() => {});
+      document.getElementById("app-rate-modal").classList.add("hidden");
+      showToast(`Thank you! Rated ${selectedStarValue}★`);
+    });
+
+    // Auto-fill ?ref= parameter if user came via referral link
+    try {
+      const urlRef = new URLSearchParams(location.search).get("ref");
+      if (urlRef && /^\d{10}$/.test(urlRef.replace(/\D/g, "").slice(-10))) {
+        const refInp = document.getElementById("signup-ref");
+        if (refInp) refInp.value = urlRef.replace(/\D/g, "").slice(-10);
+      }
+    } catch (e) {}
 
     try {
       const saved = JSON.parse(localStorage.getItem(SESSION_STORAGE_KEY) || "null");
