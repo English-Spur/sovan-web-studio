@@ -85,6 +85,10 @@
       <!-- LOGIN FORM -->
       <form id="login-form" autocomplete="off" class="space-y-3.5">
         <div>
+          <label for="login-name" class="block text-xs font-semibold text-slate-700 mb-1">Your Full Name</label>
+          <input id="login-name" type="text" autocomplete="off" required placeholder="Enter your full name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#059669]" />
+        </div>
+        <div>
           <label for="login-phone" class="block text-xs font-semibold text-slate-700 mb-1">WhatsApp Number</label>
           <div class="flex">
             <span class="inline-flex items-center px-3 rounded-l-xl border border-r-0 border-slate-200 bg-slate-50 text-slate-600 text-xs font-bold">+91</span>
@@ -117,7 +121,7 @@
         <div>
           <label for="signup-password" class="block text-xs font-semibold text-slate-700 mb-1">Create Password (min 6 chars)</label>
           <div class="relative">
-            <input id="signup-password" type="password" minlength="6" autocomplete="new-password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 pr-12 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#059669]" />
+            <input id="signup-password" type="password" minlength="6" autocomplete="new-password" required placeholder="Letters + Numbers + Symbols (e.g. Sovan@123)" class="w-full px-3.5 py-2.5 pr-12 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#059669]" />
             <button type="button" data-pw-target="signup-password" class="btn-toggle-pw absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 hover:text-[#059669]">Show</button>
           </div>
         </div>
@@ -170,7 +174,7 @@
         <!-- Upgrade / Buy CTA -->
         <div class="border-t border-emerald-100 pt-3 space-y-2">
           <span class="block text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg text-center border border-emerald-200">
-            Single-Device Protected
+            WhatsApp Verified • Multi-Device
           </span>
           <a href="https://wa.me/918158874131?text=Hi%20Sovan%20Web%20Studio,%20I%20want%20to%20buy%20full%20access%20for%20the%20Web%20Apps." target="_blank" rel="noopener noreferrer"
             class="block w-full text-center px-3 py-2.5 rounded-xl bg-[#C5A059] hover:bg-[#B38E46] text-[#064E3B] text-xs font-extrabold transition shadow-sm">
@@ -270,10 +274,25 @@
               <input id="cp-confirm" type="password" minlength="6" required autocomplete="new-password" placeholder="Re-enter new password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#059669]" />
             </div>
             <p id="cp-status" class="hidden text-xs font-semibold"></p>
+            <p class="text-[10px] text-slate-500">Tip: Use a combination of letters, numbers &amp; symbols (e.g., <code>Name@2026</code>).</p>
             <button type="submit" id="btn-cp-submit" class="px-6 py-2.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs font-bold transition shadow-sm">
               Update My Password
             </button>
           </form>
+
+          <!-- Last 3 Passwords History (Show / Hide) -->
+          <div class="border-t border-emerald-100 pt-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h4 class="text-xs font-extrabold text-[#064E3B]">🕒 My Last 3 Passwords</h4>
+                <p class="text-[10px] text-slate-500">Keep track of your recent passwords so you never forget.</p>
+              </div>
+              <button type="button" id="btn-toggle-pw-history" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-[#059669] border border-emerald-200 text-xs font-bold transition">
+                👁️ Show
+              </button>
+            </div>
+            <div id="user-pw-history-box" class="hidden space-y-1.5 bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs"></div>
+          </div>
         </div>
       </div>
 
@@ -368,6 +387,56 @@
       return fp;
     }
 
+    async function getDeviceDetails(enteredName) {
+      const ua = navigator.userAgent || "";
+      let os = "Unknown OS";
+      if (/Android/i.test(ua)) os = "Android";
+      else if (/iPhone|iPad|iPod/i.test(ua)) os = "iOS";
+      else if (/Windows/i.test(ua)) os = "Windows";
+      else if (/Mac OS X/i.test(ua)) os = "macOS";
+      else if (/Linux/i.test(ua)) os = "Linux";
+
+      let browser = "Browser";
+      try {
+        if (navigator.brave && typeof navigator.brave.isBrave === "function" && await navigator.brave.isBrave()) {
+          browser = "Brave";
+        }
+      } catch (e) {}
+
+      if (browser === "Browser" && navigator.userAgentData && Array.isArray(navigator.userAgentData.brands)) {
+        const brandNames = navigator.userAgentData.brands.map(b => b.brand || "").join(" ");
+        if (/Brave/i.test(brandNames)) browser = "Brave";
+        else if (/Microsoft Edge/i.test(brandNames)) browser = "Edge";
+        else if (/Opera/i.test(brandNames)) browser = "Opera";
+        else if (/Vivaldi/i.test(brandNames)) browser = "Vivaldi";
+        else if (/Samsung/i.test(brandNames)) browser = "Samsung Internet";
+      }
+
+      if (browser === "Browser") {
+        if (/SamsungBrowser/i.test(ua)) browser = "Samsung Internet";
+        else if (/Vivaldi/i.test(ua)) browser = "Vivaldi";
+        else if (/Edg\/|EdgA\/|EdgiOS\//i.test(ua)) browser = "Edge";
+        else if (/OPR\/|Opera/i.test(ua)) browser = "Opera";
+        else if (/DuckDuckGo/i.test(ua)) browser = "DuckDuckGo";
+        else if (/UCBrowser/i.test(ua)) browser = "UC Browser";
+        else if (/Firefox\/|FxiOS\//i.test(ua)) browser = "Firefox";
+        else if (/CriOS\/|Chrome\//i.test(ua)) browser = "Chrome";
+        else if (/Safari\//i.test(ua)) browser = "Safari";
+      }
+
+      const isMobile = /Mobi|Android|iPhone|iPad/i.test(ua);
+      const deviceType = /iPad|Tablet/i.test(ua) ? "Tablet" : (isMobile ? "Mobile" : "Desktop");
+      return {
+        deviceId: getDeviceFingerprint(),
+        deviceType,
+        os,
+        browser,
+        screen: `${screen.width}x${screen.height}`,
+        enteredName: enteredName || "",
+        loginAt: new Date().toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "medium" })
+      };
+    }
+
     function isLikelyFakePhone(phone) {
       if (!/^[6-9]\d{9}$/.test(phone)) return true;
       if (/^(\d)\1{9}$/.test(phone)) return true;
@@ -402,6 +471,13 @@
       } catch (e) {
         return btoa(unescape(encodeURIComponent("SWS_" + pw)));
       }
+    }
+
+    function encodePwRecord(pw) {
+      try { return btoa(unescape(encodeURIComponent(pw))); } catch (e) { return pw; }
+    }
+    function decodePwRecord(enc) {
+      try { return decodeURIComponent(escape(atob(enc))); } catch (e) { return enc || ""; }
     }
 
     // Password Show/Hide toggles
@@ -664,13 +740,14 @@
         if (!doc.exists) { logoutPortal(); return; }
         const data = doc.data();
         currentUserProfile = data;
-
-        if (data.activeSessionId && localSessionId && data.activeSessionId !== localSessionId) {
+        if (data.singleDeviceLock === true && data.activeSessionId && localSessionId && data.activeSessionId !== localSessionId) {
           closeAppRunner();
-          showToast("Logged out: Account opened on another device.");
+          showToast("Logged out: Admin locked this account to 1 device.");
           logoutPortal();
           return;
         }
+
+
         if (activeRunnerAppId && !isAppAllowedForUser(activeRunnerAppId, data)) { closeAppRunner(); showToast("Access to this app was updated by Admin."); }
         renderUserStatus(data);
         renderAppsGrid();
@@ -713,6 +790,7 @@
       document.getElementById("login-form").reset();
       document.getElementById("signup-form").reset();
       document.getElementById("change-pw-form").reset();
+      document.getElementById("login-name").value = "";
       document.getElementById("login-phone").value = "";
       document.getElementById("login-password").value = "";
       document.getElementById("auth-error").classList.add("hidden");
@@ -729,8 +807,14 @@
       const btn = document.getElementById("btn-login-submit");
       err.classList.add("hidden");
 
+      const enteredName = document.getElementById("login-name").value.trim();
       const phone = document.getElementById("login-phone").value.replace(/\D/g, "");
       const pw = document.getElementById("login-password").value;
+      if (!enteredName) {
+        err.textContent = "Please enter your full name.";
+        err.classList.remove("hidden");
+        return;
+      }
       if (phone.length !== 10) {
         err.textContent = "Please enter a valid 10-digit WhatsApp number.";
         err.classList.remove("hidden");
@@ -749,9 +833,13 @@
           throw new Error("Incorrect password. Please try again.");
         }
         const newSess = "SESS-" + Date.now() + "-" + Math.floor(Math.random() * 9999);
+        const devInfo = await getDeviceDetails(enteredName);
         await userRef.update({
           loginCount: firebase.firestore.FieldValue.increment(1),
-          lastLoginAt: new Date().toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }),
+          lastLoginAt: devInfo.loginAt,
+          lastLoginName: enteredName,
+          lastDeviceLabel: `${devInfo.deviceType} • ${devInfo.os} (${devInfo.browser})`,
+          deviceLogs: firebase.firestore.FieldValue.arrayUnion(devInfo),
           activeSessionId: newSess
         });
         enterPortalSession(phone, newSess);
@@ -786,16 +874,6 @@
       btn.textContent = "Creating Account...";
       try {
         const deviceId = getDeviceFingerprint();
-        try {
-          if (localStorage.getItem("sws_trial_claimed_" + deviceId)) {
-            throw new Error("A free trial account was already created on this device. Please Sign In with your existing number or contact WhatsApp: 8158874131.");
-          }
-        } catch (le) { if (le.message && le.message.includes("already created")) throw le; }
-
-        const devSnap = await db.collection("portal_users").where("deviceId", "==", deviceId).limit(1).get();
-        if (!devSnap.empty) {
-          throw new Error("This device already has a registered account. Please Sign In with your existing number or contact WhatsApp: 8158874131.");
-        }
 
         const userRef = db.collection("portal_users").doc(phone);
         const existing = await userRef.get();
@@ -805,6 +883,7 @@
         const expiresMs = Date.now() + DEFAULT_TRIAL_DAYS * 24 * 60 * 60 * 1000;
         const verCode = String(Math.floor(100000 + Math.random() * 900000));
         const needsVer = Boolean(requireWhatsappVerification);
+        const signupDevInfo = await getDeviceDetails(name);
 
         await userRef.set({
           uid: phone,
@@ -814,6 +893,8 @@
           isVerified: !needsVer,
           verificationCode: verCode,
           passwordHash: pwHash,
+          recentPasswords: [{ val: encodePwRecord(pw), setAt: new Date().toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }), label: "Initial Password" }],
+          singleDeviceLock: false,
           passwordChangeCount: 0,
           passwordChangeHistory: [],
           status: "active",
@@ -824,6 +905,8 @@
           loginCount: 1,
           lastLoginAt: new Date().toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }),
           activeSessionId: newSess,
+          lastDeviceLabel: `${signupDevInfo.deviceType} • ${signupDevInfo.os} (${signupDevInfo.browser})`,
+          deviceLogs: [signupDevInfo],
           appLogs: [],
           appStats: {},
           favoriteApps: [],
@@ -872,8 +955,12 @@
         }
         const newHash = await hashPassword(newPw);
         const nowStr = new Date().toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
+        const prevRecents = Array.isArray(currentUserProfile.recentPasswords) ? [...currentUserProfile.recentPasswords] : [];
+        prevRecents.push({ val: encodePwRecord(newPw), setAt: nowStr, label: "Self-Changed" });
+        const last3Recents = prevRecents.slice(-3);
         await db.collection("portal_users").doc(currentUserProfile.phone).update({
           passwordHash: newHash,
+          recentPasswords: last3Recents,
           passwordChangedAt: nowStr,
           passwordChangeCount: firebase.firestore.FieldValue.increment(1),
           passwordChangeHistory: firebase.firestore.FieldValue.arrayUnion({
@@ -924,6 +1011,33 @@
       }
     });
 
+    function renderUserPwHistory(data) {
+      const box = document.getElementById("user-pw-history-box");
+      if (!box) return;
+      const list = Array.isArray(data && data.recentPasswords) ? [...data.recentPasswords].slice(-3).reverse() : [];
+      if (!list.length) {
+        box.innerHTML = `<p class="text-[11px] text-slate-400">No saved password history yet. Change your password once to start tracking.</p>`;
+        return;
+      }
+      box.innerHTML = list.map((item, idx) => `
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-white px-3 py-2 rounded-lg border border-slate-200">
+          <div>
+            <span class="font-mono font-extrabold text-[#064E3B] text-xs">${escapeHtml(decodePwRecord(item.val))}</span>
+            <span class="ml-1.5 text-[10px] text-slate-400">(${idx === 0 ? 'Current' : 'Previous'})</span>
+          </div>
+          <span class="text-[10px] text-slate-500">${escapeHtml(item.setAt || '')}</span>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("btn-toggle-pw-history").addEventListener("click", (e) => {
+      const box = document.getElementById("user-pw-history-box");
+      const btn = e.currentTarget;
+      const isHidden = box.classList.contains("hidden");
+      box.classList.toggle("hidden", !isHidden);
+      btn.textContent = isHidden ? "🙈 Hide" : "👁️ Show";
+    });
+
     document.getElementById("btn-logout").addEventListener("click", logoutPortal);
 
     function isUserAllowed(data) {
@@ -947,6 +1061,7 @@
       document.getElementById("user-display-name").textContent = data.name || ("+91 " + data.phone);
       document.getElementById("user-usage-text").textContent = formatUsageDuration(data.totalSecondsUsed, data.totalMinutesUsed);
 
+      renderUserPwHistory(data);
       const cpMeta = document.getElementById("cp-meta-info");
       if (cpMeta) {
         const cnt = data.passwordChangeCount || 0;
