@@ -149,9 +149,9 @@
             <p class="text-[11px] text-emerald-100 mt-0.5">Active Usage: <strong id="user-usage-text">0m 0s</strong></p>
           </div>
           <div class="bg-black/25 rounded-lg p-2.5 border border-white/10">
-            <p class="text-[9px] uppercase tracking-widest text-[#FDE047] font-bold">Time Remaining</p>
+            <p id="user-timer-heading" class="text-[9px] uppercase tracking-widest text-[#FDE047] font-bold">Time Remaining</p>
             <p id="user-countdown-text" class="font-mono text-sm font-extrabold text-white mt-0.5">--d --h --m --s</p>
-            <p class="text-[10px] text-emerald-200 mt-0.5">Ends: <span id="user-expiry-text">-</span></p>
+            <p id="user-expiry-line" class="text-[10px] text-emerald-200 mt-0.5">Ends: <span id="user-expiry-text">-</span></p>
           </div>
         </div>
 
@@ -1139,6 +1139,7 @@
       if (!data) return false;
       if (data.isVerified === false) return false;
       if (data.status !== "active") return false;
+      if (data.planType === "pro") return true;
       if (data.expiresAtMs && Date.now() > data.expiresAtMs) return false;
       return true;
     }
@@ -1268,9 +1269,21 @@
           : "You have not changed your password yet.";
       }
 
-      const expDate = data.expiresAtMs ? new Date(data.expiresAtMs).toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "Unlimited";
-      document.getElementById("user-expiry-text").textContent = expDate;
-      startCountdownTimer(data.expiresAtMs);
+      const isPro = data.planType === "pro";
+      const timerHeading = document.getElementById("user-timer-heading");
+      const expiryLine = document.getElementById("user-expiry-line");
+      if (isPro) {
+        clearInterval(countdownInterval);
+        if (timerHeading) timerHeading.textContent = "Membership Access";
+        document.getElementById("user-countdown-text").textContent = "♾️ Unlimited Pro";
+        if (expiryLine) expiryLine.innerHTML = `<span id="user-expiry-text" class="text-[#FDE047] font-semibold">No Expiry • Lifetime Access</span>`;
+        document.getElementById("nav-trial-badge").textContent = "👑 Pro User";
+      } else {
+        if (timerHeading) timerHeading.textContent = "Time Remaining";
+        const expDate = data.expiresAtMs ? new Date(data.expiresAtMs).toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "Unlimited";
+        if (expiryLine) expiryLine.innerHTML = `Ends: <span id="user-expiry-text">${escapeHtml(expDate)}</span>`;
+        startCountdownTimer(data.expiresAtMs);
+      }
 
       const allowed = isUserAllowed(data);
       if (data.status !== "active") {
