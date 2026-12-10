@@ -418,6 +418,19 @@
     firebase.initializeApp(firebaseConfig);
     const db = firebase.firestore();
 
+    // Anti-Inspect: Disable Right-Click & DevTools / View-Source / Save shortcuts
+    document.addEventListener("contextmenu", function (e) {
+      e.preventDefault();
+      return false;
+    }, true);
+    document.addEventListener("keydown", function (e) {
+      const k = (e.key || "").toUpperCase();
+      if (e.key === "F12" || ((e.ctrlKey || e.metaKey) && e.shiftKey && (k === "I" || k === "J" || k === "C")) || ((e.ctrlKey || e.metaKey) && (k === "U" || k === "S"))) {
+        e.preventDefault();
+        return false;
+      }
+    }, true);
+
     const DEFAULT_TRIAL_DAYS = 7;
     const SESSION_STORAGE_KEY = "sws_portal_user_v1";
     let currentUserProfile = null;
@@ -1414,6 +1427,25 @@
 
     document.getElementById("apps-search").addEventListener("input", renderAppsGrid);
     document.getElementById("btn-close-runner").addEventListener("click", closeAppRunner);
+
+    // Auto-inject Right-Click & DevTools lock into any same-origin app loaded inside the Portal runner
+    document.getElementById("runner-iframe").addEventListener("load", function () {
+      try {
+        const iDoc = this.contentDocument || (this.contentWindow && this.contentWindow.document);
+        if (!iDoc || !iDoc.location || iDoc.location.href === "about:blank") return;
+        iDoc.addEventListener("contextmenu", function (e) {
+          e.preventDefault();
+          return false;
+        }, true);
+        iDoc.addEventListener("keydown", function (e) {
+          const k = (e.key || "").toUpperCase();
+          if (e.key === "F12" || ((e.ctrlKey || e.metaKey) && e.shiftKey && (k === "I" || k === "J" || k === "C")) || ((e.ctrlKey || e.metaKey) && (k === "U" || k === "S"))) {
+            e.preventDefault();
+            return false;
+          }
+        }, true);
+      } catch (e) {}
+    });
     if (window.lucide) window.lucide.createIcons();
 
     try {
