@@ -141,6 +141,9 @@
         <!-- Profile & Live Reverse Countdown -->
         <div class="bg-gradient-to-br from-[#064E3B] to-[#065F46] text-white rounded-xl p-4 space-y-2.5">
           <div>
+            <div id="user-plan-badge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 text-[10px] font-extrabold uppercase tracking-wider shadow-sm mb-2">
+              ✨ Trial User • Trial Version
+            </div>
             <p class="text-[10px] uppercase tracking-wider text-emerald-200 font-bold">Member Account</p>
             <h2 id="user-display-name" class="text-base font-extrabold truncate">Member</h2>
             <p class="text-[11px] text-emerald-100 mt-0.5">Active Usage: <strong id="user-usage-text">0m 0s</strong></p>
@@ -169,12 +172,16 @@
           <button type="button" id="side-nav-password" class="side-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-emerald-50 transition">
             <span>🔑 Change Password</span>
           </button>
+          <button type="button" id="side-nav-support" class="side-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-emerald-50 transition">
+            <span>🛠️ Contact Admin / Feedback</span>
+            <span id="side-cnt-support" class="px-2 py-0.5 rounded-full text-[10px] bg-emerald-100 text-[#065F46]">0</span>
+          </button>
         </nav>
 
         <!-- Upgrade / Buy CTA -->
         <div class="border-t border-emerald-100 pt-3 space-y-2">
-          <span class="block text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg text-center border border-emerald-200">
-            WhatsApp Verified • Multi-Device
+          <span id="user-device-mode-badge" class="block text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1.5 rounded-lg text-center border border-emerald-200 transition-all">
+            ✓ WhatsApp Verified • 🌐 Multi-Device
           </span>
           <a href="https://wa.me/918158874131?text=Hi%20Sovan%20Web%20Studio,%20I%20want%20to%20buy%20full%20access%20for%20the%20Web%20Apps." target="_blank" rel="noopener noreferrer"
             class="block w-full text-center px-3 py-2.5 rounded-xl bg-[#C5A059] hover:bg-[#B38E46] text-[#064E3B] text-xs font-extrabold transition shadow-sm">
@@ -293,6 +300,62 @@
             </div>
             <div id="user-pw-history-box" class="hidden space-y-1.5 bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs"></div>
           </div>
+        </div>
+
+        <!-- CONTACT ADMIN / REPORT ISSUE / FEEDBACK SECTION -->
+        <div id="portal-support-section" class="hidden space-y-5">
+          <div class="bg-white rounded-2xl p-6 border border-emerald-100 shadow-sm space-y-4">
+            <div class="border-b border-emerald-100 pb-3">
+              <h3 class="text-base font-extrabold text-[#064E3B]">🛠️ Contact Admin &amp; Report App Issue / Feedback</h3>
+              <p class="text-xs text-slate-500 font-bn mt-0.5">কোনো অ্যাপে সমস্যা হলে বা নতুন ফিচার/ফিডব্যাক জানাতে চাইলে এখান থেকে সরাসরি অ্যাডমিনকে মেসেজ পাঠান।</p>
+            </div>
+            <form id="support-ticket-form" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Type *</label>
+                <select id="sup-type" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white outline-none focus:border-[#059669]">
+                  <option value="App Issue / Bug">🐞 App Problem / Bug</option>
+                  <option value="Feature Request">💡 Feature Suggestion</option>
+                  <option value="Feedback / Review">⭐ App Feedback</option>
+                  <option value="Account / Upgrade Help">👑 Upgrade / Account Help</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Select Web App *</label>
+                <select id="sup-app" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white outline-none focus:border-[#059669]">
+                  <option value="Portal / Login / Account">Portal / Login / Account</option>
+                </select>
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Subject / Short Title *</label>
+                <input id="sup-subject" type="text" required placeholder="e.g., Invoice PDF not downloading / Need GST field" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm outline-none focus:border-[#059669]" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Describe Your Problem or Feedback *</label>
+                <textarea id="sup-message" rows="3" required placeholder="Write full details here (Bengali or English)..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm outline-none focus:border-[#059669]"></textarea>
+              </div>
+              <div class="sm:col-span-2 flex flex-wrap items-center gap-2.5">
+                <button type="submit" id="btn-sup-submit" class="px-5 py-2.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs font-bold transition shadow-sm">
+                  🚀 Send to Admin Panel
+                </button>
+                <a href="https://wa.me/918158874131?text=Hi%20Sovan%20Web%20Studio%20Admin,%20I%20need%20help%20with%20an%20app." target="_blank" rel="noopener noreferrer"
+                  class="px-4 py-2.5 rounded-xl bg-green-600 hover:bg-green-700 text-white text-xs font-bold transition">
+                  💬 Chat on WhatsApp (8158874131)
+                </a>
+                <span id="sup-status" class="hidden text-xs font-semibold"></span>
+              </div>
+            </form>
+          </div>
+
+          <div class="bg-white rounded-2xl p-6 border border-emerald-100 shadow-sm space-y-3">
+            <h4 class="text-sm font-extrabold text-[#064E3B]">📋 My Submitted Reports &amp; Admin Replies</h4>
+            <div id="user-support-list" class="space-y-2.5"></div>
+          </div>
+        </div>
+
+        <!-- CLEAN BLANK / CLOSED MENU STATE -->
+        <div id="portal-blank-state" class="hidden bg-white/70 rounded-2xl border border-dashed border-emerald-200 p-12 text-center space-y-2">
+          <p class="text-sm font-bold text-[#064E3B]">Window Closed</p>
+          <p class="text-xs text-slate-500">Click any menu option on the left sidebar to open it again.</p>
         </div>
       </div>
 
@@ -531,27 +594,41 @@
       window.open(`https://wa.me/918158874131?text=${msg}`, "_blank", "noopener,noreferrer");
     });
 
-    // Sidebar Navigation
-    function switchPortalTab(tab) {
-      activePortalTab = tab;
+    // Sidebar Navigation (Click to Open, Click Same Menu Again to Toggle Close / Blank)
+    function switchPortalTab(tab, forceOpen = false) {
+      if (!forceOpen && activePortalTab === tab) {
+        activePortalTab = null;
+      } else {
+        activePortalTab = tab;
+      }
       document.querySelectorAll(".side-nav-btn").forEach(btn => {
         btn.className = "side-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-emerald-50 transition";
       });
-      const activeBtn = document.getElementById("side-nav-" + tab);
-      if (activeBtn) {
-        activeBtn.className = "side-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold bg-[#065F46] text-white transition shadow-sm";
+      if (activePortalTab) {
+        const activeBtn = document.getElementById("side-nav-" + activePortalTab);
+        if (activeBtn) {
+          activeBtn.className = "side-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold bg-[#065F46] text-white transition shadow-sm";
+        }
       }
 
-      const isPwTab = tab === "password";
-      const isMsgTab = tab === "messages";
+      const isBlank = activePortalTab === null;
+      const isPwTab = activePortalTab === "password";
+      const isMsgTab = activePortalTab === "messages";
+      const isSupTab = activePortalTab === "support";
+      const isAppsTab = activePortalTab === "all" || activePortalTab === "fav";
+
+      document.getElementById("portal-blank-state").classList.toggle("hidden", !isBlank);
       document.getElementById("portal-password-section").classList.toggle("hidden", !isPwTab);
       document.getElementById("portal-messages-section").classList.toggle("hidden", !isMsgTab);
-      document.getElementById("portal-apps-section").classList.toggle("hidden", isPwTab || isMsgTab || !isUserAllowed(currentUserProfile));
+      document.getElementById("portal-support-section").classList.toggle("hidden", !isSupTab);
+      document.getElementById("portal-apps-section").classList.toggle("hidden", !isAppsTab || !isUserAllowed(currentUserProfile));
 
       if (isMsgTab) {
         renderMessagesSection();
-      } else if (!isPwTab) {
-        document.getElementById("portal-section-heading").innerHTML = tab === "fav"
+      } else if (isSupTab) {
+        renderUserSupportTickets();
+      } else if (isAppsTab) {
+        document.getElementById("portal-section-heading").innerHTML = activePortalTab === "fav"
           ? `⭐ Most Used &amp; Favourite Apps (<span id="apps-visible-count">0</span>)`
           : `📱 All Available Web Apps (<span id="apps-visible-count">0</span>)`;
         renderAppsGrid();
@@ -562,6 +639,7 @@
     document.getElementById("side-nav-fav").addEventListener("click", () => switchPortalTab("fav"));
     document.getElementById("side-nav-messages").addEventListener("click", () => switchPortalTab("messages"));
     document.getElementById("side-nav-password").addEventListener("click", () => switchPortalTab("password"));
+    document.getElementById("side-nav-support").addEventListener("click", () => switchPortalTab("support"));
 
     // Live Reverse Countdown Timer
     function startCountdownTimer(expiresAtMs) {
@@ -909,6 +987,8 @@
           passwordChangeCount: 0,
           passwordChangeHistory: [],
           status: "active",
+          planType: "trial",
+          feedbacks: [],
           trialDays: DEFAULT_TRIAL_DAYS,
           expiresAtMs: expiresMs,
           totalSecondsUsed: 0,
@@ -1072,11 +1152,114 @@
       return true;
     }
 
+    function renderUserSupportTickets() {
+      const listEl = document.getElementById("user-support-list");
+      const cntEl = document.getElementById("side-cnt-support");
+      const selEl = document.getElementById("sup-app");
+      if (selEl) {
+        const prev = selEl.value;
+        selEl.innerHTML = `<option value="Portal / Login / Account">Portal / Login / Account</option>` +
+          listedApps.map(a => `<option value="${escapeHtml(a.title)}">${escapeHtml(a.title)}</option>`).join("") +
+          `<option value="Other">Other</option>`;
+        if (prev) selEl.value = prev;
+      }
+      const tickets = Array.isArray(currentUserProfile && currentUserProfile.feedbacks)
+        ? [...currentUserProfile.feedbacks].reverse()
+        : [];
+      if (cntEl) cntEl.textContent = String(tickets.length);
+      if (!listEl) return;
+      if (!tickets.length) {
+        listEl.innerHTML = `<p class="text-xs text-slate-400">You have not submitted any issue or feedback yet.</p>`;
+        return;
+      }
+      listEl.innerHTML = tickets.map(t => {
+        const isRes = t.status === "resolved";
+        return `
+          <div class="rounded-xl border ${isRes ? 'border-emerald-200 bg-emerald-50/40' : 'border-amber-200 bg-amber-50/40'} p-3.5 space-y-1.5 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${isRes ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'}">${isRes ? '✅ Resolved' : '⏳ Open'}</span>
+                <span class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[10px] font-bold text-slate-600">${escapeHtml(t.type || 'Feedback')}</span>
+                <span class="text-[10px] font-bold text-[#059669]">${escapeHtml(t.appName || 'Portal')}</span>
+              </div>
+              <span class="text-[10px] text-slate-400">${escapeHtml(t.createdAtStr || '')}</span>
+            </div>
+            <p class="font-extrabold text-[#064E3B]">${escapeHtml(t.subject)}</p>
+            <p class="text-slate-600 whitespace-pre-line">${escapeHtml(t.message)}</p>
+            ${t.adminReply ? `<div class="mt-2 bg-white border border-emerald-200 rounded-lg p-2.5 text-[11px]"><strong class="text-[#064E3B]">💬 Admin Reply:</strong> <span class="text-slate-700">${escapeHtml(t.adminReply)}</span></div>` : ''}
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("support-ticket-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUserProfile || !currentUserProfile.phone) return;
+      const btn = document.getElementById("btn-sup-submit");
+      const statusEl = document.getElementById("sup-status");
+      btn.disabled = true;
+      btn.textContent = "Sending...";
+      statusEl.classList.add("hidden");
+      try {
+        const ticket = {
+          id: "FB-" + Date.now() + "-" + Math.floor(Math.random() * 999),
+          type: document.getElementById("sup-type").value,
+          appName: document.getElementById("sup-app").value,
+          subject: document.getElementById("sup-subject").value.trim(),
+          message: document.getElementById("sup-message").value.trim(),
+          status: "open",
+          adminReply: "",
+          createdAtMs: Date.now(),
+          createdAtStr: new Date().toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })
+        };
+        await db.collection("portal_users").doc(currentUserProfile.phone).update({
+          feedbacks: firebase.firestore.FieldValue.arrayUnion(ticket),
+          lastFeedbackAtMs: Date.now()
+        });
+        document.getElementById("support-ticket-form").reset();
+        statusEl.textContent = "✓ Sent to Admin! We will review it shortly.";
+        statusEl.className = "text-xs font-semibold text-emerald-700";
+        statusEl.classList.remove("hidden");
+        showToast("Your report/feedback was sent to Admin!");
+      } catch (err) {
+        statusEl.textContent = "✗ Could not send: " + (err.message || err);
+        statusEl.className = "text-xs font-semibold text-red-600";
+        statusEl.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🚀 Send to Admin Panel";
+      }
+    });
+
     function renderUserStatus(data) {
       document.getElementById("user-display-name").textContent = data.name || ("+91 " + data.phone);
       document.getElementById("user-usage-text").textContent = formatUsageDuration(data.totalSecondsUsed, data.totalMinutesUsed);
 
+      // Highlighted Trial Version vs Pro User Badge
+      const planBadge = document.getElementById("user-plan-badge");
+      if (planBadge) {
+        const isPro = data.planType === "pro";
+        planBadge.textContent = isPro ? "👑 Pro User • Full Version" : "✨ Trial User • Trial Version";
+        planBadge.className = isPro
+          ? "inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#C5A059] text-[#064E3B] border border-[#FDE047] text-[10px] font-extrabold uppercase tracking-wider shadow-sm mb-2"
+          : "inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 border border-amber-200 text-[10px] font-extrabold uppercase tracking-wider shadow-sm mb-2";
+      }
+
+      // Real-Time Device Mode Badge (Multi-Device vs 1-Device Locked)
+      const devBadge = document.getElementById("user-device-mode-badge");
+      if (devBadge) {
+        const verLabel = data.isVerified === false ? "⏳ Verification Pending" : "✓ WhatsApp Verified";
+        if (data.singleDeviceLock === true) {
+          devBadge.textContent = `${verLabel} • 🔒 1-Device Locked`;
+          devBadge.className = "block text-[10px] font-extrabold text-amber-900 bg-amber-100 px-2.5 py-1.5 rounded-lg text-center border border-amber-300 shadow-sm transition-all";
+        } else {
+          devBadge.textContent = `${verLabel} • 🌐 Multi-Device`;
+          devBadge.className = "block text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1.5 rounded-lg text-center border border-emerald-200 transition-all";
+        }
+      }
+
       renderUserPwHistory(data);
+      renderUserSupportTickets();
       const cpMeta = document.getElementById("cp-meta-info");
       if (cpMeta) {
         const cnt = data.passwordChangeCount || 0;
@@ -1105,7 +1288,7 @@
         document.getElementById("btn-request-wa-code").href = `https://wa.me/918158874131?text=${reqMsg}`;
       }
       document.getElementById("access-blocked-card").classList.toggle("hidden", allowed || needsVerification);
-      if (activePortalTab !== "password" && activePortalTab !== "messages") {
+      if (activePortalTab === "all" || activePortalTab === "fav") {
         document.getElementById("portal-apps-section").classList.toggle("hidden", !allowed);
       }
       if (!allowed) closeAppRunner();
