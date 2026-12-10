@@ -604,7 +604,9 @@
           const nextTotalSecs = (currentUserProfile.totalSecondsUsed || (currentUserProfile.totalMinutesUsed || 0) * 60) + 15;
           db.collection("portal_users").doc(phone).update({
             totalSecondsUsed: firebase.firestore.FieldValue.increment(15),
-            totalMinutesUsed: Math.floor(nextTotalSecs / 60)
+            totalMinutesUsed: Math.floor(nextTotalSecs / 60),
+            isOnline: true,
+            lastSeenAtMs: Date.now()
           }).catch(() => {});
         }
       }, 15000);
@@ -776,7 +778,13 @@
       startPortalUsageHeartbeat(phone);
     }
 
-    function logoutPortal() {
+    function logoutPortal(markOffline = true) {
+      if (markOffline && currentUserProfile && currentUserProfile.phone) {
+        db.collection("portal_users").doc(currentUserProfile.phone).update({
+          isOnline: false,
+          currentDeviceLabel: ""
+        }).catch(() => {});
+      }
       closeAppRunner();
       clearInterval(countdownInterval);
       clearInterval(portalUsageTimer);
@@ -838,7 +846,10 @@
           loginCount: firebase.firestore.FieldValue.increment(1),
           lastLoginAt: devInfo.loginAt,
           lastLoginName: enteredName,
-          lastDeviceLabel: `${devInfo.deviceType} • ${devInfo.os} (${devInfo.browser})`,
+          isOnline: true,
+          lastSeenAtMs: Date.now(),
+          currentDeviceLabel: `${devInfo.deviceType} — ${devInfo.os} (${devInfo.browser})`,
+          lastDeviceLabel: `${devInfo.deviceType} — ${devInfo.os} (${devInfo.browser})`,
           deviceLogs: firebase.firestore.FieldValue.arrayUnion(devInfo),
           activeSessionId: newSess
         });
@@ -905,7 +916,11 @@
           loginCount: 1,
           lastLoginAt: new Date().toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }),
           activeSessionId: newSess,
-          lastDeviceLabel: `${signupDevInfo.deviceType} • ${signupDevInfo.os} (${signupDevInfo.browser})`,
+          startedAtStr: signupDevInfo.loginAt,
+          isOnline: true,
+          lastSeenAtMs: Date.now(),
+          currentDeviceLabel: `${signupDevInfo.deviceType} — ${signupDevInfo.os} (${signupDevInfo.browser})`,
+          lastDeviceLabel: `${signupDevInfo.deviceType} — ${signupDevInfo.os} (${signupDevInfo.browser})`,
           deviceLogs: [signupDevInfo],
           appLogs: [],
           appStats: {},
@@ -1038,7 +1053,7 @@
       btn.textContent = isHidden ? "🙈 Hide" : "👁️ Show";
     });
 
-    document.getElementById("btn-logout").addEventListener("click", logoutPortal);
+    document.getElementById("btn-logout").addEventListener("click", () => logoutPortal(true));
 
     function isUserAllowed(data) {
       if (!data) return false;
