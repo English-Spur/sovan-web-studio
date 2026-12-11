@@ -758,20 +758,44 @@
       countdownInterval = setInterval(tick, 1000);
     }
 
-    // 15-second Precision Usage Heartbeat (Tracks both Portal Browsing & App Runner)
+    // 15-second Precision Usage & Per-Device Live Heartbeat (Tracks all simultaneous devices)
+    async function sendDevicePresencePing(phone, addSeconds = 0) {
+      if (!phone || !currentUserProfile || currentUserProfile.phone !== phone || !isUserAllowed(currentUserProfile)) return;
+      const devInfo = await getDeviceDetails(currentUserProfile.name || "");
+      const nowMs = Date.now();
+      const nowStr = new Date(nowMs).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "medium" });
+      const devLabel = `${devInfo.deviceType} — ${devInfo.os} (${devInfo.browser})`;
+      const payload = {
+        [`activeDeviceMap.${devInfo.deviceId}`]: {
+          deviceId: devInfo.deviceId,
+          deviceType: devInfo.deviceType,
+          os: devInfo.os,
+          browser: devInfo.browser,
+          screen: devInfo.screen,
+          label: devLabel,
+          lastSeenAtMs: nowMs,
+          lastSeenAtStr: nowStr
+        },
+        currentDeviceLabel: devLabel,
+        isOnline: true,
+        lastSeenAtMs: nowMs
+      };
+      if (addSeconds > 0) {
+        const nextTotalSecs = (currentUserProfile.totalSecondsUsed || (currentUserProfile.totalMinutesUsed || 0) * 60) + addSeconds;
+        payload.totalSecondsUsed = firebase.firestore.FieldValue.increment(addSeconds);
+        payload.totalMinutesUsed = Math.floor(nextTotalSecs / 60);
+      }
+      db.collection("portal_users").doc(phone).update(payload).catch(() => {});
+    }
+
     function startPortalUsageHeartbeat(phone) {
       clearInterval(portalUsageTimer);
+      setTimeout(() => sendDevicePresencePing(phone, 0), 800);
       portalUsageTimer = setInterval(() => {
         const isRunnerOpen = !document.getElementById("app-runner-modal").classList.contains("hidden");
         const isVisible = document.visibilityState === "visible" || isRunnerOpen;
-        if (isVisible && currentUserProfile && currentUserProfile.phone === phone && isUserAllowed(currentUserProfile)) {
-          const nextTotalSecs = (currentUserProfile.totalSecondsUsed || (currentUserProfile.totalMinutesUsed || 0) * 60) + 15;
-          db.collection("portal_users").doc(phone).update({
-            totalSecondsUsed: firebase.firestore.FieldValue.increment(15),
-            totalMinutesUsed: Math.floor(nextTotalSecs / 60),
-            isOnline: true,
-            lastSeenAtMs: Date.now()
-          }).catch(() => {});
+        if (isVisible) {
+          sendDevicePresencePing(phone, 15);
         }
       }, 15000);
     }
@@ -1037,10 +1061,15 @@
           if (!snap.exists) return;
           const d = snap.data();
           const devs = Array.isArray(d.authorizedDevices) ? d.authorizedDevices.filter(x => x.deviceId !== curDevId) : [];
+          const devMap = (d.activeDeviceMap && typeof d.activeDeviceMap === "object") ? { ...d.activeDeviceMap } : {};
+          delete devMap[curDevId];
+          const nowMs = Date.now();
+          const stillLive = Object.values(devMap).filter(x => x && x.lastSeenAtMs && (nowMs - x.lastSeenAtMs) < 60000);
           tx.update(userRef, {
-            isOnline: false,
-            currentDeviceLabel: "",
-            authorizedDevices: devs
+            isOnline: stillLive.length > 0,
+            currentDeviceLabel: stillLive.length > 0 ? stillLive[0].label : "",
+            authorizedDevices: devs,
+            [`activeDeviceMap.${curDevId}`]: firebase.firestore.FieldValue.delete()
           });
         }).catch(() => {});
       }
