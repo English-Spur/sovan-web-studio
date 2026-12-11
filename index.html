@@ -790,15 +790,23 @@
 
     function startPortalUsageHeartbeat(phone) {
       clearInterval(portalUsageTimer);
-      setTimeout(() => sendDevicePresencePing(phone, 0), 800);
+      sendDevicePresencePing(phone, 0);
       portalUsageTimer = setInterval(() => {
         const isRunnerOpen = !document.getElementById("app-runner-modal").classList.contains("hidden");
         const isVisible = document.visibilityState === "visible" || isRunnerOpen;
         if (isVisible) {
-          sendDevicePresencePing(phone, 15);
+          sendDevicePresencePing(phone, 10);
         }
-      }, 15000);
+      }, 10000);
     }
+    window.addEventListener("focus", () => {
+      if (currentUserProfile && currentUserProfile.phone) sendDevicePresencePing(currentUserProfile.phone, 0);
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && currentUserProfile && currentUserProfile.phone) {
+        sendDevicePresencePing(currentUserProfile.phone, 0);
+      }
+    });
 
     // Broadcasts / Admin Messages & Image Ads Seen Tracking
     function getSeenBroadcastIds(phone) {
@@ -982,6 +990,21 @@
         const data = doc.data();
         currentUserProfile = data;
         const curDevId = getDeviceFingerprint();
+        const blockedIds = Array.isArray(data.blockedDeviceIds) ? data.blockedDeviceIds : [];
+        if (blockedIds.includes(curDevId)) {
+          closeAppRunner();
+          showToast("🚫 Access Blocked: Admin has blocked this device/browser ID.");
+          logoutPortal(false);
+          return;
+        }
+        const sessTs = Number(String(localSessionId || "").split("-")[1] || 0);
+        const kickedAt = (data.kickedDeviceAt && data.kickedDeviceAt[curDevId]) ? Number(data.kickedDeviceAt[curDevId]) : 0;
+        if (kickedAt && (!sessTs || kickedAt > sessTs)) {
+          closeAppRunner();
+          showToast("🚪 Logged Out: Admin ended this device session.");
+          logoutPortal(false);
+          return;
+        }
         const uaNow = navigator.userAgent || "";
         const curDevType = /iPad|Tablet/i.test(uaNow) ? "Tablet" : (/Mobi|Android|iPhone/i.test(uaNow) ? "Mobile" : "Desktop");
         const allowedTypes = Array.isArray(data.allowedDeviceTypes) && data.allowedDeviceTypes.length ? data.allowedDeviceTypes : ["Mobile", "Desktop", "Tablet"];
@@ -1154,6 +1177,10 @@
         const devInfo = await getDeviceDetails(enteredName);
         const devLabel = `${devInfo.deviceType} — ${devInfo.os} (${devInfo.browser})`;
 
+        const blockedIds = Array.isArray(data.blockedDeviceIds) ? data.blockedDeviceIds : [];
+        if (blockedIds.includes(devInfo.deviceId)) {
+          throw new Error(`🚫 Device Blocked: This browser/device ID (${devInfo.deviceId}) has been blocked by Admin. Please contact Admin to unblock it.`);
+        }
         const allowedTypes = Array.isArray(data.allowedDeviceTypes) && data.allowedDeviceTypes.length ? data.allowedDeviceTypes : ["Mobile", "Desktop", "Tablet"];
         if (!allowedTypes.includes(devInfo.deviceType)) {
           throw new Error(`Access restricted: Your account is only allowed on ${allowedTypes.join(", ")} (current device: ${devInfo.deviceType}). Please contact Admin.`);
@@ -1183,15 +1210,26 @@
           }
         }
 
+        const nowLoginMs = Date.now();
         await userRef.update({
           loginCount: firebase.firestore.FieldValue.increment(1),
           lastLoginAt: devInfo.loginAt,
           lastLoginName: enteredName,
           isOnline: true,
-          lastSeenAtMs: Date.now(),
+          lastSeenAtMs: nowLoginMs,
           currentDeviceLabel: devLabel,
           lastDeviceLabel: devLabel,
           authorizedDevices: authDevs,
+          [`activeDeviceMap.${devInfo.deviceId}`]: {
+            deviceId: devInfo.deviceId,
+            deviceType: devInfo.deviceType,
+            os: devInfo.os,
+            browser: devInfo.browser,
+            screen: devInfo.screen,
+            label: devLabel,
+            lastSeenAtMs: nowLoginMs,
+            lastSeenAtStr: devInfo.loginAt
+          },
           deviceLogs: firebase.firestore.FieldValue.arrayUnion(devInfo),
           activeSessionId: newSess
         });
