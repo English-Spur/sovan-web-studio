@@ -889,6 +889,57 @@
       }).join("");
     }
 
+    let syncingDeviceSlot = false;
+    async function syncCurrentDeviceSlot(phone, userName) {
+      if (syncingDeviceSlot || !phone) return;
+      syncingDeviceSlot = true;
+      try {
+        const devInfo = await getDeviceDetails(userName || "");
+        const devLabel = `${devInfo.deviceType} — ${devInfo.os} (${devInfo.browser})`;
+        const devSlotObj = {
+          deviceId: devInfo.deviceId,
+          deviceType: devInfo.deviceType,
+          os: devInfo.os,
+          browser: devInfo.browser,
+          label: devLabel,
+          addedAt: devInfo.loginAt
+        };
+        const userRef = db.collection("portal_users").doc(phone);
+        await db.runTransaction(async (tx) => {
+          const snap = await tx.get(userRef);
+          if (!snap.exists) return;
+          const d = snap.data();
+          const mDev = d.singleDeviceLock === true ? 1 : Math.min(10, Math.max(1, Number(d.maxDevices || 2)));
+          let devs = Array.isArray(d.authorizedDevices) ? [...d.authorizedDevices] : [];
+          const idx = devs.findIndex(x => x.deviceId === devInfo.deviceId);
+          if (mDev === 1) {
+            if (devs.length === 0) {
+              tx.update(userRef, {
+                authorizedDevices: [devSlotObj],
+                currentDeviceLabel: devLabel,
+                isOnline: true,
+                lastSeenAtMs: Date.now()
+              });
+            }
+            return;
+          }
+          if (idx === -1 && devs.length < mDev) {
+            devs.push(devSlotObj);
+            tx.update(userRef, {
+              authorizedDevices: devs,
+              currentDeviceLabel: devLabel,
+              isOnline: true,
+              lastSeenAtMs: Date.now()
+            });
+          }
+        });
+      } catch (e) {
+        console.warn("syncCurrentDeviceSlot:", e);
+      } finally {
+        syncingDeviceSlot = false;
+      }
+    }
+
     function enterPortalSession(phone, sessId) {
       try { localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({ phone, sessId })); } catch (e) {}
       localSessionId = sessId;
@@ -917,17 +968,31 @@
           return;
         }
         const maxDev = data.singleDeviceLock === true ? 1 : Math.min(10, Math.max(1, Number(data.maxDevices || 2)));
-        if (maxDev === 1 && data.activeSessionId && localSessionId && data.activeSessionId !== localSessionId) {
-          closeAppRunner();
-          showToast("Logged out: Account is locked to 1 device.");
-          logoutPortal(false);
-          return;
-        }
-        if (maxDev > 1 && Array.isArray(data.authorizedDevices) && data.authorizedDevices.length > 0) {
-          const isAuthorized = data.authorizedDevices.some(d => d.deviceId === curDevId);
-          if (!isAuthorized) {
+        const authDevs = Array.isArray(data.authorizedDevices) ? data.authorizedDevices : [];
+        const devIndex = authDevs.findIndex(d => d.deviceId === curDevId);
+        if (maxDev === 1) {
+          if (data.activeSessionId && localSessionId && data.activeSessionId !== localSessionId) {
             closeAppRunner();
-            showToast("Logged out: This device was removed or exceeds your device limit.");
+            showToast("Logged out: Account is locked to 1 device.");
+            logoutPortal(false);
+            return;
+          }
+          if (authDevs.length === 0) {
+            syncCurrentDeviceSlot(phone, data.name);
+          }
+        } else {
+          if (devIndex === -1) {
+            if (authDevs.length < maxDev) {
+              syncCurrentDeviceSlot(phone, data.name);
+            } else {
+              closeAppRunner();
+              showToast("Logged out: This device was removed or exceeds your device limit.");
+              logoutPortal(true);
+              return;
+            }
+          } else if (devIndex >= maxDev) {
+            closeAppRunner();
+            showToast("Logged out: Device limit was reduced by Admin.");
             logoutPortal(true);
             return;
           }
@@ -964,9 +1029,19 @@
 
     function logoutPortal(markOffline = true) {
       if (markOffline && currentUserProfile && currentUserProfile.phone) {
-        db.collection("portal_users").doc(currentUserProfile.phone).update({
-          isOnline: false,
-          currentDeviceLabel: ""
+        const logoutPhone = currentUserProfile.phone;
+        const curDevId = getDeviceFingerprint();
+        const userRef = db.collection("portal_users").doc(logoutPhone);
+        db.runTransaction(async (tx) => {
+          const snap = await tx.get(userRef);
+          if (!snap.exists) return;
+          const d = snap.data();
+          const devs = Array.isArray(d.authorizedDevices) ? d.authorizedDevices.filter(x => x.deviceId !== curDevId) : [];
+          tx.update(userRef, {
+            isOnline: false,
+            currentDeviceLabel: "",
+            authorizedDevices: devs
+          });
         }).catch(() => {});
       }
       closeAppRunner();
