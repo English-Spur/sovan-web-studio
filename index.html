@@ -157,6 +157,7 @@
             <p id="user-timer-heading" class="text-[9px] uppercase tracking-widest text-[#FDE047] font-bold">Time Remaining</p>
             <p id="user-countdown-text" class="font-mono text-sm font-extrabold text-white mt-0.5">--d --h --m --s</p>
             <p id="user-expiry-line" class="text-[10px] text-emerald-200 mt-0.5">Ends: <span id="user-expiry-text">-</span></p>
+            <div id="user-days-breakdown" class="hidden mt-1.5 pt-1.5 border-t border-white/15 text-[10px] text-[#FDE047] font-semibold leading-snug"></div>
           </div>
         </div>
 
@@ -1092,7 +1093,7 @@
           verificationCode: verCode,
           passwordHash: pwHash,
           recentPasswords: [{ val: encodePwRecord(pw), setAt: new Date().toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }), label: "Initial Password" }],
-          singleDeviceLock: false,
+          singleDeviceLock: true,
           passwordChangeCount: 0,
           passwordChangeHistory: [],
           status: "active",
@@ -1383,17 +1384,49 @@
       const isPro = data.planType === "pro";
       const timerHeading = document.getElementById("user-timer-heading");
       const expiryLine = document.getElementById("user-expiry-line");
+      const bdEl = document.getElementById("user-days-breakdown");
       if (isPro) {
         clearInterval(countdownInterval);
         if (timerHeading) timerHeading.textContent = "Membership Access";
         document.getElementById("user-countdown-text").textContent = "♾️ Unlimited Pro";
         if (expiryLine) expiryLine.innerHTML = `<span id="user-expiry-text" class="text-[#FDE047] font-semibold">No Expiry • Lifetime Access</span>`;
         document.getElementById("nav-trial-badge").textContent = "👑 Pro User";
+        if (bdEl) bdEl.classList.add("hidden");
       } else {
         if (timerHeading) timerHeading.textContent = "Time Remaining";
         const expDate = data.expiresAtMs ? new Date(data.expiresAtMs).toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "Unlimited";
         if (expiryLine) expiryLine.innerHTML = `Ends: <span id="user-expiry-text">${escapeHtml(expDate)}</span>`;
         startCountdownTimer(data.expiresAtMs);
+
+        if (bdEl) {
+          const baseDays = Number(data.trialDays || DEFAULT_TRIAL_DAYS);
+          const parts = [`${baseDays}d (Trial)`];
+          let totalD = baseDays;
+          if (data.referredBy) {
+            parts.push(`+ 3d (Joined via Ref)`);
+            totalD += 3;
+          }
+          const refList = Array.isArray(data.referrals) ? data.referrals : [];
+          if (refList.length > 0) {
+            refList.forEach(r => {
+              const fn = (r.name || "Friend").split(" ")[0];
+              parts.push(`+ 3d (Ref: ${escapeHtml(fn)})`);
+              totalD += 3;
+            });
+          } else if ((data.referralCount || 0) > 0) {
+            for (let i = 0; i < data.referralCount; i++) {
+              parts.push(`+ 3d (Ref #${i + 1})`);
+              totalD += 3;
+            }
+          }
+          if (parts.length > 1) {
+            bdEl.innerHTML = `🎁 ${parts.join(" ")} = <strong class="text-white">${totalD} Days</strong>`;
+            bdEl.classList.remove("hidden");
+          } else {
+            bdEl.innerHTML = `📅 ${baseDays} Days Trial (Refer friends for +3d each!)`;
+            bdEl.classList.remove("hidden");
+          }
+        }
       }
 
       const allowed = isUserAllowed(data);
@@ -1657,7 +1690,11 @@
       const totEl = document.getElementById("refer-total-count");
       if (totEl) totEl.textContent = String(refCnt);
       const daysEl = document.getElementById("refer-bonus-days");
-      if (daysEl) daysEl.textContent = `${refCnt * 3} Days`;
+      const joinedBonus = currentUserProfile.referredBy ? 3 : 0;
+      const totalBonus = joinedBonus + (refCnt * 3);
+      if (daysEl) {
+        daysEl.innerHTML = `${totalBonus} Days <span class="block text-[10px] font-semibold text-emerald-100 mt-0.5">7d Trial${joinedBonus ? ' + 3d (Joined)' : ''}${refCnt > 0 ? ` + ${refCnt}×3d (Referred)` : ''}</span>`;
+      }
       const waBtn = document.getElementById("btn-share-refer-wa");
       if (waBtn) {
         const msg = encodeURIComponent(`Use Sovan Web Studio's amazing Web Apps! Join with my invite link & get +3 EXTRA FREE Trial Days (10 Days Total): ${refUrl}\n(Or enter Referral WhatsApp: ${currentUserProfile.phone})`);
