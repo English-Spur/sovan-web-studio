@@ -76,6 +76,12 @@
         </div>
       </div>
 
+      <!-- Emergency Update Notice Banner (Shown after Global Force Logout) -->
+      <div id="auth-emergency-notice" class="hidden bg-red-50 border-2 border-red-300 rounded-2xl p-3.5 text-left space-y-1">
+        <p id="auth-emergency-title" class="text-xs font-extrabold text-red-700">🚨 System Update Notice</p>
+        <p id="auth-emergency-msg" class="text-[11px] text-red-900 font-bn whitespace-pre-line leading-relaxed"></p>
+      </div>
+
       <!-- Auth Tabs -->
       <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl">
         <button type="button" id="auth-tab-login" class="py-2 rounded-lg text-xs font-bold bg-[#065F46] text-white transition">Sign In / Log In</button>
@@ -467,6 +473,24 @@
 
   <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden bg-[#064E3B] text-white px-4 py-3 rounded-xl shadow-xl border border-[#C5A059] text-xs font-semibold"></div>
 
+  <!-- EMERGENCY SYSTEM ALERT MODAL (Real-Time from Admin) -->
+  <div id="emergency-alert-modal" class="hidden fixed inset-0 z-[70] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border-2 border-red-500">
+      <div class="bg-red-600 text-white px-5 py-4 flex items-center justify-between">
+        <span class="text-xs font-extrabold uppercase tracking-wider">🚨 Important Admin Notice</span>
+        <button id="btn-close-emergency-x" type="button" class="text-white/80 hover:text-white text-lg font-bold leading-none">✕</button>
+      </div>
+      <div class="p-5 space-y-3">
+        <h3 id="em-modal-title" class="text-base font-extrabold text-red-700">🚨 System Update Notice</h3>
+        <p id="em-modal-body" class="text-xs sm:text-sm text-slate-700 font-bn whitespace-pre-line leading-relaxed"></p>
+        <p id="em-modal-time" class="text-[10px] text-slate-400 font-mono"></p>
+        <button id="btn-ok-emergency" type="button" class="w-full py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold transition">
+          OK, Got It
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
 
@@ -649,6 +673,58 @@
         const waNum = String(d.whatsapp || "8158874131").replace(/\D/g, "");
         const msg = encodeURIComponent(d.waMessage || `Hi Sovan Web Studio, I am interested in: ${d.title || "Custom Branded Web App / SaaS"}`);
         document.getElementById("promo-wa-btn").href = `https://wa.me/91${waNum}?text=${msg}`;
+      }, () => {});
+    } catch (e) {}
+
+    // Real-Time Emergency Alert & Global 1-Click Force Logout Listener
+    let activeEmergencySentMs = 0;
+    function dismissEmergencyModal() {
+      document.getElementById("emergency-alert-modal").classList.add("hidden");
+      if (activeEmergencySentMs) {
+        try { localStorage.setItem("sws_seen_emergency_ms", String(activeEmergencySentMs)); } catch (e) {}
+      }
+    }
+    document.getElementById("btn-close-emergency-x").addEventListener("click", dismissEmergencyModal);
+    document.getElementById("btn-ok-emergency").addEventListener("click", dismissEmergencyModal);
+
+    try {
+      db.collection("portal_offers").doc("emergency_alert").onSnapshot((doc) => {
+        if (!doc.exists) return;
+        const d = doc.data();
+        if (d.enabled && d.sentAtMs) {
+          const seenMs = Number(localStorage.getItem("sws_seen_emergency_ms") || 0);
+          if (d.sentAtMs > seenMs && currentUserProfile) {
+            activeEmergencySentMs = d.sentAtMs;
+            document.getElementById("em-modal-title").textContent = d.title || "🚨 System Update Notice";
+            document.getElementById("em-modal-body").textContent = d.message || "";
+            document.getElementById("em-modal-time").textContent = d.sentAtStr ? ("Sent: " + d.sentAtStr) : "";
+            document.getElementById("emergency-alert-modal").classList.remove("hidden");
+          }
+        }
+      }, () => {});
+
+      db.collection("portal_offers").doc("global_control").onSnapshot((doc) => {
+        if (!doc.exists) return;
+        const d = doc.data();
+        const forceMs = Number(d.forceLogoutAllAtMs || 0);
+        if (!forceMs) return;
+        const saved = (() => { try { return JSON.parse(localStorage.getItem(SESSION_STORAGE_KEY) || "null"); } catch (e) { return null; } })();
+        const sessIdStr = localSessionId || (saved && saved.sessId) || "";
+        const sessTs = Number(String(sessIdStr).split("-")[1] || 0);
+        if (sessIdStr && (!sessTs || forceMs > sessTs)) {
+          const noticeBox = document.getElementById("auth-emergency-notice");
+          if (noticeBox) {
+            document.getElementById("auth-emergency-title").textContent = d.noticeTitle || "🚨 System Update Notice";
+            document.getElementById("auth-emergency-msg").textContent = d.noticeMessage || "সিস্টেমে নতুন আপডেট অ্যাক্টিভ করার জন্য সবাইকে লগআউট করা হয়েছে। অনুগ্রহ করে পুনরায় লগইন করুন।";
+            noticeBox.classList.remove("hidden");
+          }
+          if (currentUserProfile || !document.getElementById("portal-view").classList.contains("hidden")) {
+            logoutPortal(false);
+          } else {
+            try { localStorage.removeItem(SESSION_STORAGE_KEY); } catch (e) {}
+          }
+          showToast("🚨 System updated! Please log in again to activate the latest features.");
+        }
       }, () => {});
     } catch (e) {}
 
