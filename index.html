@@ -906,11 +906,31 @@
         if (!doc.exists) { logoutPortal(); return; }
         const data = doc.data();
         currentUserProfile = data;
-        if (data.singleDeviceLock === true && data.activeSessionId && localSessionId && data.activeSessionId !== localSessionId) {
+        const curDevId = getDeviceFingerprint();
+        const uaNow = navigator.userAgent || "";
+        const curDevType = /iPad|Tablet/i.test(uaNow) ? "Tablet" : (/Mobi|Android|iPhone/i.test(uaNow) ? "Mobile" : "Desktop");
+        const allowedTypes = Array.isArray(data.allowedDeviceTypes) && data.allowedDeviceTypes.length ? data.allowedDeviceTypes : ["Mobile", "Desktop", "Tablet"];
+        if (!allowedTypes.includes(curDevType)) {
           closeAppRunner();
-          showToast("Logged out: Admin locked this account to 1 device.");
-          logoutPortal();
+          showToast(`Logged out: Admin restricted this account to ${allowedTypes.join(", ")} only.`);
+          logoutPortal(true);
           return;
+        }
+        const maxDev = data.singleDeviceLock === true ? 1 : Math.min(10, Math.max(1, Number(data.maxDevices || 2)));
+        if (maxDev === 1 && data.activeSessionId && localSessionId && data.activeSessionId !== localSessionId) {
+          closeAppRunner();
+          showToast("Logged out: Account is locked to 1 device.");
+          logoutPortal(false);
+          return;
+        }
+        if (maxDev > 1 && Array.isArray(data.authorizedDevices) && data.authorizedDevices.length > 0) {
+          const isAuthorized = data.authorizedDevices.some(d => d.deviceId === curDevId);
+          if (!isAuthorized) {
+            closeAppRunner();
+            showToast("Logged out: This device was removed or exceeds your device limit.");
+            logoutPortal(true);
+            return;
+          }
         }
 
 
@@ -1006,14 +1026,46 @@
         }
         const newSess = "SESS-" + Date.now() + "-" + Math.floor(Math.random() * 9999);
         const devInfo = await getDeviceDetails(enteredName);
+        const devLabel = `${devInfo.deviceType} — ${devInfo.os} (${devInfo.browser})`;
+
+        const allowedTypes = Array.isArray(data.allowedDeviceTypes) && data.allowedDeviceTypes.length ? data.allowedDeviceTypes : ["Mobile", "Desktop", "Tablet"];
+        if (!allowedTypes.includes(devInfo.deviceType)) {
+          throw new Error(`Access restricted: Your account is only allowed on ${allowedTypes.join(", ")} (current device: ${devInfo.deviceType}). Please contact Admin.`);
+        }
+
+        const maxDev = data.singleDeviceLock === true ? 1 : Math.min(10, Math.max(1, Number(data.maxDevices || 2)));
+        let authDevs = Array.isArray(data.authorizedDevices) ? [...data.authorizedDevices] : [];
+        const existingIdx = authDevs.findIndex(d => d.deviceId === devInfo.deviceId);
+        const devSlotObj = {
+          deviceId: devInfo.deviceId,
+          deviceType: devInfo.deviceType,
+          os: devInfo.os,
+          browser: devInfo.browser,
+          label: devLabel,
+          addedAt: devInfo.loginAt
+        };
+
+        if (maxDev === 1) {
+          authDevs = [devSlotObj];
+        } else {
+          if (existingIdx >= 0) {
+            authDevs[existingIdx] = devSlotObj;
+          } else if (authDevs.length < maxDev) {
+            authDevs.push(devSlotObj);
+          } else {
+            throw new Error(`Device limit reached (${authDevs.length}/${maxDev} devices used). Please contact Admin to increase your limit or remove an old device.`);
+          }
+        }
+
         await userRef.update({
           loginCount: firebase.firestore.FieldValue.increment(1),
           lastLoginAt: devInfo.loginAt,
           lastLoginName: enteredName,
           isOnline: true,
           lastSeenAtMs: Date.now(),
-          currentDeviceLabel: `${devInfo.deviceType} — ${devInfo.os} (${devInfo.browser})`,
-          lastDeviceLabel: `${devInfo.deviceType} — ${devInfo.os} (${devInfo.browser})`,
+          currentDeviceLabel: devLabel,
+          lastDeviceLabel: devLabel,
+          authorizedDevices: authDevs,
           deviceLogs: firebase.firestore.FieldValue.arrayUnion(devInfo),
           activeSessionId: newSess
         });
@@ -1094,6 +1146,16 @@
           passwordHash: pwHash,
           recentPasswords: [{ val: encodePwRecord(pw), setAt: new Date().toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }), label: "Initial Password" }],
           singleDeviceLock: true,
+          maxDevices: 1,
+          allowedDeviceTypes: ["Mobile", "Desktop", "Tablet"],
+          authorizedDevices: [{
+            deviceId: signupDevInfo.deviceId,
+            deviceType: signupDevInfo.deviceType,
+            os: signupDevInfo.os,
+            browser: signupDevInfo.browser,
+            label: `${signupDevInfo.deviceType} — ${signupDevInfo.os} (${signupDevInfo.browser})`,
+            addedAt: signupDevInfo.loginAt
+          }],
           passwordChangeCount: 0,
           passwordChangeHistory: [],
           status: "active",
@@ -1361,11 +1423,14 @@
       const devBadge = document.getElementById("user-device-mode-badge");
       if (devBadge) {
         const verLabel = data.isVerified === false ? "⏳ Verification Pending" : "✓ WhatsApp Verified";
-        if (data.singleDeviceLock === true) {
-          devBadge.textContent = `${verLabel} • 🔒 1-Device Locked`;
+        const maxDev = data.singleDeviceLock === true ? 1 : Math.min(10, Math.max(1, Number(data.maxDevices || 2)));
+        const allowTypes = Array.isArray(data.allowedDeviceTypes) && data.allowedDeviceTypes.length ? data.allowedDeviceTypes : ["Mobile", "Desktop", "Tablet"];
+        const typeTxt = allowTypes.length === 3 ? "All Devices" : allowTypes.join(", ");
+        if (maxDev === 1) {
+          devBadge.textContent = `${verLabel} • 🔒 1-Device (${typeTxt})`;
           devBadge.className = "block text-[10px] font-extrabold text-amber-900 bg-amber-100 px-2.5 py-1.5 rounded-lg text-center border border-amber-300 shadow-sm transition-all";
         } else {
-          devBadge.textContent = `${verLabel} • 🌐 Multi-Device`;
+          devBadge.textContent = `${verLabel} • 🌐 Max ${maxDev} Devices (${typeTxt})`;
           devBadge.className = "block text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1.5 rounded-lg text-center border border-emerald-200 transition-all";
         }
       }
