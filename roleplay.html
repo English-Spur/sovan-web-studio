@@ -14,33 +14,39 @@
     ::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col overflow-x-hidden">
 
   <!-- HEADER -->
   <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-30">
-    <div class="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-emerald-500 flex items-center justify-center text-white shadow shrink-0">
-          <i data-lucide="mic" class="w-5 h-5"></i>
+    <div class="max-w-6xl mx-auto px-3 sm:px-4 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div class="flex items-center justify-between gap-2 min-w-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-emerald-500 flex items-center justify-center text-white shadow shrink-0">
+            <i data-lucide="mic" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="text-xs sm:text-sm font-extrabold text-white leading-tight truncate">English Spur Roleplay Simulator</div>
+            <div class="text-[10px] sm:text-[11px] text-slate-400 truncate">12 Scenarios (30 Steps) + 50-Step Mega • বাংলা উচ্চারণ</div>
+          </div>
         </div>
-        <div class="min-w-0">
-          <div class="text-sm font-extrabold text-white leading-tight truncate">English Spur Roleplay Simulator</div>
-          <div class="text-[11px] text-slate-400 truncate">50-Step Mega Roleplay + 12 Scenarios • বাংলা উচ্চারণ সহ</div>
+        <div class="flex sm:hidden items-center gap-1 px-2 py-1 rounded-lg bg-slate-950 border border-slate-800 text-[11px] font-bold shrink-0">
+          <i data-lucide="sparkles" class="w-3 h-3 text-amber-400"></i>
+          <span id="hdrXpMob" class="text-amber-300">0 XP</span>
         </div>
       </div>
 
-      <div class="flex items-center gap-2 shrink-0">
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
         <div class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold">
           <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-400"></i>
           <span id="hdrXp" class="text-amber-300">0 XP</span>
         </div>
-        <button type="button" id="btnToggleSpeed" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200">
+        <button type="button" id="btnToggleSpeed" class="px-2.5 py-1 sm:py-1.5 rounded-lg sm:rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] sm:text-xs font-bold text-slate-200">
           Voice: 1.0x
         </button>
-        <button type="button" id="btnTogglePron" class="px-2.5 py-1.5 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-200 text-xs font-bold">
+        <button type="button" id="btnTogglePron" class="px-2.5 py-1 sm:py-1.5 rounded-lg sm:rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-200 text-[11px] sm:text-xs font-bold">
           বাংলা উচ্চারণ: ON
         </button>
-        <button type="button" id="btnToggleAutoSpeak" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-200 text-xs font-bold">
+        <button type="button" id="btnToggleAutoSpeak" class="px-2.5 py-1 sm:py-1.5 rounded-lg sm:rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-200 text-[11px] sm:text-xs font-bold">
           Auto-Voice: ON
         </button>
       </div>
@@ -125,11 +131,16 @@
 
         <!-- Feedback Box -->
         <div id="feedbackBox" class="hidden rounded-xl p-3 border space-y-1.5">
-          <div class="flex items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <span id="fbBadge" class="text-xs font-extrabold uppercase tracking-wider">Great Choice!</span>
-            <button type="button" id="btnNextTurn" class="px-4 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold flex items-center gap-1">
-              Continue <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-            </button>
+            <div class="flex items-center gap-2">
+              <button type="button" id="btnReplayUser" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold flex items-center gap-1">
+                <i data-lucide="volume-2" class="w-3.5 h-3.5 text-emerald-400"></i> Hear You
+              </button>
+              <button type="button" id="btnNextTurn" class="px-4 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold flex items-center gap-1">
+                Continue <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
           </div>
           <p id="fbEn" class="text-xs text-slate-200"></p>
           <p id="fbBn" class="text-xs text-emerald-200 bg-slate-950/60 px-2.5 py-1.5 rounded-lg border border-slate-800"></p>
@@ -10038,13 +10049,14 @@
       } catch (_) {}
     }
 
-    function speakLine(txt) {
+    function speakLine(txt, isUser = false) {
       try {
         if (!window.speechSynthesis) return;
         window.speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(txt);
         u.lang = "en-IN";
         u.rate = state.speed;
+        u.pitch = isUser ? 1.08 : 1.0;
         window.speechSynthesis.speak(u);
       } catch (_) {}
     }
@@ -10057,6 +10069,7 @@
 
     function renderLobby() {
       document.getElementById("hdrXp").textContent = state.xp + " XP";
+      const mobXp = document.getElementById("hdrXpMob"); if (mobXp) mobXp.textContent = state.xp + " XP";
       const doneCnt = Object.keys(state.completed).length;
       document.getElementById("completedStats").textContent = `${doneCnt} / ${SCENARIOS.length} Scenarios Completed`;
 
@@ -10144,12 +10157,15 @@
       const fbEn = hasPron ? chosen[3] : chosen[2];
       const fbBn = hasPron ? chosen[4] : chosen[3];
 
+      state.lastUserText = txt;
       const userPronHtml = (state.showPron && pron) ? `<div class="text-[11px] text-amber-200 mt-1">উচ্চারণ: ${pron}</div>` : "";
       appendBubble("You", `<div>${txt}</div>${userPronHtml}`, true);
+      if (state.autoSpeak) speakLine(txt, true);
       if (pts === 2) { state.score++; state.xp += 15; }
       else if (pts === 1) { state.xp += 5; }
       saveState();
       document.getElementById("hdrXp").textContent = state.xp + " XP";
+      const mobXp = document.getElementById("hdrXpMob"); if (mobXp) mobXp.textContent = state.xp + " XP";
 
       document.getElementById("responseArea").classList.add("hidden");
       const fbBox = document.getElementById("feedbackBox");
@@ -10244,7 +10260,10 @@
       });
       document.getElementById("btnReplayPartner").addEventListener("click", () => {
         const t = state.activeScenario?.turns?.[state.turnIdx];
-        if (t) speakLine(t.ai);
+        if (t) speakLine(t.ai, false);
+      });
+      document.getElementById("btnReplayUser").addEventListener("click", () => {
+        if (state.lastUserText) speakLine(state.lastUserText, true);
       });
       document.getElementById("btnMicReply").addEventListener("click", handleMicSpeech);
       document.getElementById("btnBackLobby").addEventListener("click", () => {
